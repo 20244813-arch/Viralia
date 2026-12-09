@@ -1,0 +1,319 @@
+// Viralia: modelo de datos.
+// Local: Postgres de pruebas (npm run db:local). Producción: Neon. Ambos por DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  TIKTOK
+  INSTAGRAM
+}
+
+enum SourceKind {
+  PROPIA
+  EXTERNA
+}
+
+enum AnalysisStatus {
+  PENDIENTE
+  PROCESANDO
+  LISTO
+  INCOMPLETO
+  ERROR
+}
+
+enum JobStatus {
+  PENDIENTE
+  PROCESANDO
+  LISTO
+  ERROR
+}
+
+enum VersionOrigin {
+  GENERADO
+  CHAT
+  MANUAL
+}
+
+// ---------- Módulo 1: videos de referencia ----------
+
+/// Un video real, deduplicado entre las dos fuentes.
+model Video {
+  id            String         @id @default(cuid())
+  /// "tiktok:<id>", "instagram:<id>" o el link normalizado si no hay id
+  dedupeKey     String         @unique
+  url           String
+  platform      Platform
+  account       String
+  views         Int?
+  likes         Int?
+  saves         Int?
+  comments      Int?
+  shares        Int?
+  /// Instagram sin views: se usan likes + comentarios como métrica
+  usesAltMetric Boolean        @default(false)
+  publishedAt   DateTime?
+  caption       String?
+  /// Texto del hook ya registrado en Airtable (fuente propia), si existe
+  knownHookText String?
+  sources       VideoSource[]
+  analysis      VideoAnalysis?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([account])
+  @@index([views])
+}
+
+/// De dónde viene un video. Un mismo video puede venir de ambas fuentes.
+model VideoSource {
+  id               String     @id @default(cuid())
+  videoId          String
+  video            Video      @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  kind             SourceKind
+  airtableTable    String
+  airtableRecordId String
+  /// Fuente B: cuenta externa de origen y su etiqueta
+  originAccount    String?
+  label            String?
+  syncedAt         DateTime   @default(now())
+
+  @@unique([airtableTable, airtableRecordId])
+  @@index([videoId])
+}
+
+// ---------- Módulo 2: análisis de video (uno por video, reutilizado) ----------
+
+model VideoAnalysis {
+  id                String         @id @default(cuid())
+  videoId           String         @unique
+  video             Video          @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  status            AnalysisStatus @default(PENDIENTE)
+  /// Implementación de analyzeVideo usada, p. ej. "claude_web_fetch"
+  method            String
+  model             String?
+  data              Json?
+  hookType          String?
+  tropes            String[]
+  emotion           String?
+  incompleteReason  String?
+  error             String?
+  attempts          Int            @default(0)
+  airtableWrittenAt DateTime?
+  analyzedAt        DateTime?
+  updatedAt         DateTime       @updatedAt
+
+  @@index([status])
+}
+
+// ---------- Módulo 6: guía de estilo (la conversación original no se guarda) ----------
+
+model StyleGuide {
+  id          String   @id @default(cuid())
+  version     Int      @unique
+  sourceTitle String?
+  data        Json
+  isActive    Boolean  @default(false)
+  /// true si se editó a mano después de generarla
+  editedByHand Boolean @default(false)
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Módulos 3, 4 y 5: libro, biblioteca, pasajes, hooks, revisión ----------
+
+model Book {
+  id             String         @id @default(cuid())
+  title          String
+  author         String?
+  /// El archivo se descarta; solo queda el texto extraído
+  manuscriptText String
+  /// Capítulos y páginas con sus posiciones en manuscriptText
+  structure      Json
+  sourceFormat   String
+  analyses       BookAnalysis[]
+  createdAt      DateTime       @default(now())
+}
+
+model BookAnalysis {
+  id           String           @id @default(cuid())
+  bookId       String
+  book         Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  /// Fuentes, filtros, n° de pasajes/hooks/variaciones, idioma, spoilers
+  params       Json
+  status       JobStatus        @default(PENDIENTE)
+  /// sync | videos | patrones | pasada1 | pasada2 | validacion | supervision
+  phase        String?
+  progress     Json?
+  styleGuideId String?
+  error        String?
+  libraries    PatternLibrary[]
+  candidates   Candidate[]
+  passages     Passage[]
+  createdAt    DateTime         @default(now())
+  finishedAt   DateTime?
+}
+
+model PatternLibrary {
+  id         String       @id @default(cuid())
+  analysisId String
+  analysis   BookAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  version    Int
+  videoIds   String[]
+  data       Json
+  createdAt  DateTime     @default(now())
+
+  @@unique([analysisId, version])
+}
+
+model Candidate {
+  id           String       @id @default(cuid())
+  analysisId   String
+  analysis     BookAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  chapterRange String
+  data         Json
+  createdAt    DateTime     @default(now())
+
+  @@index([analysisId])
+}
+
+model Passage {
+  id                  String       @id @default(cuid())
+  analysisId          String
+  analysis            BookAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  rank                Int
+  title               String
+  chapter             String
+  pages               String?
+  fullText            String
+  screenQuote         String
+  sceneSummary        String
+  tropes              String[]
+  risk                String
+  fullTextVerified    Boolean      @default(false)
+  screenQuoteVerified Boolean      @default(false)
+  hooks               Hook[]
+
+  @@index([analysisId, rank])
+}
+
+model Hook {
+  id              String          @id @default(cuid())
+  passageId       String
+  passage         Passage         @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  /// "H1", "H2"...
+  hookKey         String
+  angle           String
+  hookType        String
+  why             String
+  proof           Json
+  proofVerified   Boolean         @default(false)
+  suggestedFormat String
+  variations      HookVariation[]
+  versions        HookVersion[]
+  reviews         Review[]
+  messages        ChatMessage[]
+}
+
+model HookVariation {
+  id       String @id @default(cuid())
+  hookId   String
+  hook     Hook   @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  position Int
+  text     String
+
+  @@unique([hookId, position])
+}
+
+/// Revisión de Gemini sobre el hook o sobre una versión del chat
+model Review {
+  id            String   @id @default(cuid())
+  hookId        String
+  hook          Hook     @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  versionId     String?
+  score         Int
+  proofValid    Boolean
+  faithful      Boolean
+  followsGuide  Boolean
+  notes         String
+  bestVariation String?
+  createdAt     DateTime @default(now())
+
+  @@index([hookId])
+}
+
+// ---------- Módulo 7: chat de mejora y hooks finales ----------
+
+model HookVersion {
+  id               String        @id @default(cuid())
+  hookId           String
+  hook             Hook          @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  text             String
+  note             String?
+  origin           VersionOrigin
+  isFinal          Boolean       @default(false)
+  airtableRecordId String?
+  sentAt           DateTime?
+  createdAt        DateTime      @default(now())
+
+  @@index([hookId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  hookId    String
+  hook      Hook     @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  /// user | assistant
+  role      String
+  content   String
+  proposals Json?
+  createdAt DateTime @default(now())
+
+  @@index([hookId, createdAt])
+}
+
+// ---------- Infraestructura: cola de trabajos y costos ----------
+
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  status      JobStatus @default(PENDIENTE)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(4)
+  runAfter    DateTime  @default(now())
+  lockedAt    DateTime?
+  result      Json?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAfter])
+}
+
+model ApiCall {
+  id               String   @id @default(cuid())
+  /// anthropic | gemini
+  provider         String
+  model            String
+  /// video | patrones | pasada1 | hooks | supervisor | guia | mejora
+  purpose          String
+  mock             Boolean
+  inputTokens      Int      @default(0)
+  outputTokens     Int      @default(0)
+  cacheReadTokens  Int      @default(0)
+  cacheWriteTokens Int      @default(0)
+  costUsd          Decimal  @db.Decimal(10, 6)
+  ok               Boolean
+  bookAnalysisId   String?
+  videoId          String?
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([bookAnalysisId])
+}
