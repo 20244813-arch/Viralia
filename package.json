@@ -15,9 +15,11 @@
     "start": "prisma migrate deploy && node --env-file-if-exists=.env dist/server/index.js",
     "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "db:local": "node scripts/local-postgres.mjs",
+    "db:local:stop": "node scripts/local-postgres.mjs stop",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "node --import tsx --test \"server/**/*.test.ts\""
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

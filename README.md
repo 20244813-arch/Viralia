@@ -28,13 +28,14 @@ npm install
 cp .env.example .env          # y completa APP_PASSWORD (mínimo 8 caracteres)
 ```
 
-**Base de datos local de pruebas** (no hace falta instalar Postgres): en una terminal aparte,
+**Base de datos local de pruebas** (no hace falta instalar Postgres):
 
 ```bash
-npm run db:local
+npm run db:local        # la enciende; deja esa terminal abierta (Ctrl+C la apaga)
+npm run db:local:stop   # solo si quedó encendida o bloqueada tras un corte
 ```
 
-La primera vez descarga Postgres 17 dentro de `node_modules` y crea los datos en `.pg-local/`. Déjala abierta mientras trabajas. Para verla con **Antares** (u otro cliente SQL) crea una conexión PostgreSQL con:
+Los datos quedan en `.pg-local/` y se conservan entre encendidos. Para verla con **Antares** (u otro cliente SQL) crea una conexión PostgreSQL con:
 
 | Campo | Valor |
 |---|---|
@@ -86,17 +87,56 @@ Van en `.env` (local) y en el panel de Railway. **Nunca en el código ni en los 
 | `AI_MODE` | No (`mock`) | `mock` o `live` |
 | `AIRTABLE_TOKEN` | Desde la fase 2 | Token personal de Airtable (ver abajo) |
 | `AIRTABLE_BASE_ID` | Desde la fase 2 | ID de la base (empieza con `app`) |
-| `AIRTABLE_VIEW` | Desde la fase 2 | Vista de videos propios, p. ej. `viralia` |
-| `AIRTABLE_EXTERNAL_TABLE` | Desde la fase 2 | Tabla de virales externos, p. ej. `Virales externos` |
+| `AIRTABLE_VIEW` | Desde la fase 2 | Vista de videos propios (en la tabla `propia.tabla` del mapeo), p. ej. `viralia` |
+| `AIRTABLE_EXTERNAL_TABLE` | Desde la fase 2 | Tabla de virales externos: `Virales externos` |
+| `AIRTABLE_HOOKS_TABLE` | Desde la fase 2 | Tabla donde se guardan los hooks marcados como FINAL: `Hooks virales` |
 | `ANTHROPIC_API_KEY` | Solo `live` | API de Claude |
 | `GEMINI_API_KEY` | Solo `live` | API de Gemini |
 | `QUEUE_CONCURRENCY` | No (3) | Trabajos de la cola en paralelo |
 
-**Token de Airtable:** en <https://airtable.com/create/tokens> crea un token con los permisos `data.records:read`, `data.records:write` y `schema.bases:read`, con acceso solo a la base de MayaBloom.
-
 Si falta una variable obligatoria, el servidor no arranca y el log dice cuál falta (nunca muestra valores).
 
-## Comprobar que todo funciona
+## 5. Airtable
+
+### Token
+
+En <https://airtable.com/create/tokens> crea un token personal con acceso **solo a la base de MayaBloom** y estos tres permisos:
+
+| Permiso | Para qué |
+|---|---|
+| `data.records:read` | Leer los videos de las dos fuentes |
+| `data.records:write` | Guardar los hooks finales en "Hooks virales" (y el análisis de video, si se configura) |
+| `schema.bases:read` | **Obligatorio también:** Viralia lee el esquema de la base para comprobar que cada campo configurado existe. Sin este permiso la verificación falla con un aviso |
+
+### Tablas que usa Viralia
+
+| Tabla | Uso |
+|---|---|
+| `Video Tracking` (vista `AIRTABLE_VIEW`) | Fuente A: videos propios (lectura) |
+| `Virales externos` (`AIRTABLE_EXTERNAL_TABLE`) | Fuente B: virales de cuentas externas (lectura) |
+| `Hooks virales` (`AIRTABLE_HOOKS_TABLE`) | Hooks marcados como FINAL (escritura) |
+
+La tabla `Cuentas externas` la usa solo el script de Python de tracking: Viralia no la lee ni la escribe.
+
+### Mapeo de campos
+
+Los nombres de campo se configuran en [`config/airtable-fields.json`](config/airtable-fields.json), sin tocar código:
+
+- Cada dato de Viralia apunta al nombre **exacto** del campo en Airtable (mayúsculas y espacios incluidos).
+- `null` significa que el campo no existe o no se usa. Por ejemplo, `descripcion` y `etiqueta` están en `null`: los prompts y la interfaz funcionan sin ellos, y el filtro por etiqueta se oculta hasta que el campo exista y se mapee.
+- `escrituraAnalisis`: campos donde escribir el resultado del análisis de video. Están en `null`, así que el análisis se guarda solo en la base de datos de Viralia. Si creas esos campos en Airtable y los pones aquí, Viralia empezará a escribirlos.
+- `hooks.valoresFuente`: opciones del campo `Source` en "Hooks virales" (`Own` para propia, `External` para externa).
+- El campo `Created` de "Hooks virales" es automático y no se escribe. En modo simulado, `Puntaje Gemini` queda vacío.
+
+### Verificación
+
+Al arrancar, y cada vez que pulses **Verificar Airtable** (pantalla Virales), Viralia lee el esquema de la base y comprueba que existan las tablas, la vista y cada campo configurado con su nombre exacto, y que las opciones de `Platform` y `Source` coincidan.
+
+- Si falta algo o cambió de nombre, aparece un aviso rojo en todas las pantallas con el detalle (y una sugerencia si el nombre solo difiere en mayúsculas). También queda en el log del servidor.
+- Los datos obligatorios (id, link y cuenta de cada fuente, y el hook final) cuentan como **error**; los opcionales, como **aviso**: ese dato quedará vacío o no se escribirá.
+
+## 6. Comprobar que todo funciona
 
 - `GET /healthz` → `{"ok":true,"db":"ok","aiMode":"mock"}`
+- `npm test` corre las pruebas (incluye el mapeo de Airtable contra el esquema real de la base).
 - Con sesión iniciada, `POST /api/queue/ping` encola un trabajo de prueba y `GET /api/queue/jobs/<id>` muestra su estado.

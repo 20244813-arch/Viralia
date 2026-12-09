@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { AiMode } from '../../../shared/api';
 import { logout } from '../api';
+import AirtableBanner from './AirtableBanner';
 
 const links = [
   { to: '/virales', label: 'Virales' },
@@ -27,6 +28,7 @@ export default function Layout({
           Modo simulado: Claude y Gemini no se llaman; las respuestas salen de /fixtures y el costo es $0.
         </div>
       )}
+      <AirtableBanner />
       <header className="border-b border-stone-200 bg-white">
         <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <span className="text-lg font-bold text-rose-700">Viralia</span>

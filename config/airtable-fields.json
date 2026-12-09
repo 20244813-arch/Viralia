@@ -1,0 +1,84 @@
+{
+  "_ayuda": "Mapeo dato de Viralia → nombre EXACTO del campo en Airtable. Un campo en null significa que no existe o no se usa: Viralia funciona sin él. Los nombres de tabla de las fuentes B y de hooks salen de las variables AIRTABLE_EXTERNAL_TABLE y AIRTABLE_HOOKS_TABLE; la vista de la fuente A, de AIRTABLE_VIEW. Tras editar este archivo, usa el botón 'Verificar Airtable'.",
+
+  "propia": {
+    "_ayuda": "Fuente A: videos propios, leídos desde la vista AIRTABLE_VIEW de esta tabla.",
+    "tabla": "Video Tracking",
+    "plataformaPorDefecto": "TIKTOK",
+    "lectura": {
+      "id": "ID_Video",
+      "link": "Video Link",
+      "cuenta": "Username",
+      "plataforma": null,
+      "views": "Views",
+      "likes": "Likes",
+      "guardados": "Saves",
+      "comentarios": "Comments",
+      "fecha": "Date",
+      "descripcion": null,
+      "etiqueta": null,
+      "hookConocido": "Hook text"
+    },
+    "escrituraAnalisis": {
+      "hookDetectado": null,
+      "textoPantalla": null,
+      "tipoHook": null,
+      "tropes": null,
+      "porQueFunciona": null,
+      "estadoAnalisis": null
+    }
+  },
+
+  "externa": {
+    "_ayuda": "Fuente B: virales de cuentas externas (los llena el script de Python). La tabla 'Cuentas externas' no la usa Viralia.",
+    "plataformaPorDefecto": "TIKTOK",
+    "valoresPlataforma": {
+      "Tiktok": "TIKTOK",
+      "Instagram": "INSTAGRAM"
+    },
+    "lectura": {
+      "id": "ID_Video",
+      "link": "Video link",
+      "cuenta": "username",
+      "plataforma": "Platform",
+      "views": "Views",
+      "likes": "Likes",
+      "guardados": "Saves",
+      "comentarios": null,
+      "fecha": "Post Date",
+      "descripcion": null,
+      "etiqueta": null,
+      "hookConocido": null
+    },
+    "escrituraAnalisis": {
+      "hookDetectado": null,
+      "textoPantalla": null,
+      "tipoHook": null,
+      "tropes": null,
+      "porQueFunciona": null,
+      "estadoAnalisis": null
+    }
+  },
+
+  "hooks": {
+    "_ayuda": "Tabla de hooks (AIRTABLE_HOOKS_TABLE = \"Hooks virales\"). Se escribe una fila al marcar un hook como FINAL. 'Created' es automático y no se escribe.",
+    "escritura": {
+      "hookFinal": "Hook final",
+      "libro": "Book",
+      "capitulo": "Chapter",
+      "paginas": "Pages",
+      "pasaje": "Passage",
+      "frasePantalla": "Phrase",
+      "why": "Why this hook",
+      "proofLink": "Proof",
+      "proofCuentaViews": "Proof account + views",
+      "fuente": "Source",
+      "formatoSugerido": "Formato sugerido",
+      "puntajeGemini": "Puntaje Gemini"
+    },
+    "valoresFuente": {
+      "PROPIA": "Own",
+      "EXTERNA": "External"
+    }
+  }
+}

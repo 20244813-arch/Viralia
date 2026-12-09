@@ -14,6 +14,7 @@ const EnvSchema = z
     AIRTABLE_BASE_ID: z.string().optional(),
     AIRTABLE_VIEW: z.string().optional(),
     AIRTABLE_EXTERNAL_TABLE: z.string().optional(),
+    AIRTABLE_HOOKS_TABLE: z.string().optional(),
 
     // Solo obligatorias en modo live
     ANTHROPIC_API_KEY: z.string().optional(),

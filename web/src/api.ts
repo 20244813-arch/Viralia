@@ -1,4 +1,5 @@
 import type { MeResponse } from '../../shared/api';
+import type { AirtableCheckReport } from '../../shared/airtable';
 
 export class ApiError extends Error {
   constructor(
@@ -24,3 +25,6 @@ export const getMe = () => api<MeResponse>('/api/me');
 export const login = (password: string) =>
   api<{ ok: true }>('/api/login', { method: 'POST', body: JSON.stringify({ password }) });
 export const logout = () => api<{ ok: true }>('/api/logout', { method: 'POST' });
+
+export const getAirtableStatus = () => api<AirtableCheckReport>('/api/airtable/status');
+export const verifyAirtable = () => api<AirtableCheckReport>('/api/airtable/verify', { method: 'POST' });

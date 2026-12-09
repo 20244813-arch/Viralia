@@ -8,6 +8,7 @@ import { connectWithRetry, prisma, withDbRetry } from './db.js';
 import { authRouter, isAuthenticated, requireAuth } from './auth.js';
 import { enqueue, startWorker } from './queue/queue.js';
 import './queue/jobs.js';
+import { getLastAirtableCheck, runAirtableCheck } from './modules/airtable/status.js';
 import type { MeResponse } from '../shared/api.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -55,6 +56,14 @@ app.get('/api/queue/jobs/:id', async (req, res) => {
   res.json(job);
 });
 
+// Airtable: estado del mapeo de campos (último chequeo) y botón "Verificar Airtable"
+app.get('/api/airtable/status', async (_req, res) => {
+  res.json(getLastAirtableCheck() ?? (await runAirtableCheck()));
+});
+app.post('/api/airtable/verify', async (_req, res) => {
+  res.json(await runAirtableCheck());
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
@@ -81,6 +90,8 @@ async function main() {
     console.log(`Servidor en http://localhost:${env.PORT}`);
     if (!webDist) console.log('Web no compilada: en desarrollo ábrela en http://localhost:5173');
   });
+  // Verifica el mapeo de Airtable al arrancar; si falla, se avisa en el log y en la UI (no detiene la app)
+  void runAirtableCheck();
 }
 
 main().catch((err) => {

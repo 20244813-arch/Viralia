@@ -5,6 +5,8 @@ import { getMe } from './api';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Placeholder from './pages/Placeholder';
+import Virales from './pages/Virales';
+import { AirtableStatusProvider } from './airtableStatus';
 
 export default function App() {
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -27,16 +29,18 @@ export default function App() {
   if (!me.authenticated) return <Login onLoggedIn={refresh} />;
 
   return (
-    <Layout aiMode={me.aiMode} onLoggedOut={refresh}>
-      <Routes>
-        <Route path="/" element={<Navigate to="/virales" replace />} />
-        <Route path="/virales" element={<Placeholder title="Virales" phase={2} />} />
-        <Route path="/guia" element={<Placeholder title="Guía de estilo" phase={5} />} />
-        <Route path="/nuevo" element={<Placeholder title="Nuevo análisis" phase={6} />} />
-        <Route path="/libros" element={<Placeholder title="Resultados del libro" phase={6} />} />
-        <Route path="/costos" element={<Placeholder title="Costos" phase={9} />} />
-        <Route path="*" element={<Navigate to="/virales" replace />} />
-      </Routes>
-    </Layout>
+    <AirtableStatusProvider>
+      <Layout aiMode={me.aiMode} onLoggedOut={refresh}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/virales" replace />} />
+          <Route path="/virales" element={<Virales />} />
+          <Route path="/guia" element={<Placeholder title="Guía de estilo" phase={5} />} />
+          <Route path="/nuevo" element={<Placeholder title="Nuevo análisis" phase={6} />} />
+          <Route path="/libros" element={<Placeholder title="Resultados del libro" phase={6} />} />
+          <Route path="/costos" element={<Placeholder title="Costos" phase={9} />} />
+          <Route path="*" element={<Navigate to="/virales" replace />} />
+        </Routes>
+      </Layout>
+    </AirtableStatusProvider>
   );
 }
