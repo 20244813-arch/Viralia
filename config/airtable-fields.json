@@ -2,7 +2,7 @@
   "_ayuda": "Mapeo dato de Viralia → nombre EXACTO del campo en Airtable. Un campo en null significa que no existe o no se usa: Viralia funciona sin él. Los nombres de tabla de las fuentes B y de hooks salen de las variables AIRTABLE_EXTERNAL_TABLE y AIRTABLE_HOOKS_TABLE; la vista de la fuente A, de AIRTABLE_VIEW. Tras editar este archivo, usa el botón 'Verificar Airtable'.",
 
   "propia": {
-    "_ayuda": "Fuente A: videos propios, leídos desde la vista AIRTABLE_VIEW de esta tabla.",
+    "_ayuda": "Fuente A: videos propios, leídos desde la vista AIRTABLE_VIEW de esta tabla. Si existe la variable AIRTABLE_OWN_TABLE, reemplaza a 'tabla'.",
     "tabla": "Video Tracking",
     "plataformaPorDefecto": "TIKTOK",
     "lectura": {
@@ -14,6 +14,7 @@
       "likes": "Likes",
       "guardados": "Saves",
       "comentarios": "Comments",
+      "shares": "Shares",
       "fecha": "Date",
       "descripcion": null,
       "etiqueta": null,
@@ -34,6 +35,7 @@
     "plataformaPorDefecto": "TIKTOK",
     "valoresPlataforma": {
       "Tiktok": "TIKTOK",
+      "TikTok": "TIKTOK",
       "Instagram": "INSTAGRAM"
     },
     "lectura": {
@@ -45,6 +47,7 @@
       "likes": "Likes",
       "guardados": "Saves",
       "comentarios": null,
+      "shares": null,
       "fecha": "Post Date",
       "descripcion": null,
       "etiqueta": null,

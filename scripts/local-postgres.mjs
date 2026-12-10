@@ -72,11 +72,18 @@ async function start() {
     password: 'viralia',
     port: PORT,
     persistent: true,
+    // UTF8 como Neon: con la codificación de Windows (WIN1252) fallan emojis y otros caracteres de Airtable
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
   });
 
   if (isNew) await pg.initialise();
   await pg.start();
-  if (isNew) await pg.createDatabase('viralia');
+  if (isNew) {
+    const client = pg.getPgClient('postgres');
+    await client.connect();
+    await client.query("CREATE DATABASE viralia ENCODING 'UTF8' TEMPLATE template0");
+    await client.end();
+  }
 
   console.log(`\nPostgres local listo en ${URL}`);
   console.log('Deja esta terminal abierta mientras trabajas. Ctrl+C para apagarlo.');

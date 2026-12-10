@@ -19,7 +19,9 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "test": "node --import tsx --test \"server/**/*.test.ts\""
+    "test": "node --import tsx --test \"server/**/*.test.ts\"",
+    "verify:airtable": "tsx --env-file-if-exists=.env server/scripts/verify-airtable.ts",
+    "sync:airtable": "tsx --env-file-if-exists=.env server/scripts/sync-airtable.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

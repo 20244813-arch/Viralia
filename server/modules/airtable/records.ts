@@ -1,15 +1,10 @@
+import type { Platform, SourceKind } from '../../../shared/airtable.js';
+import type { AirtableRecord } from './client.js';
 import { isMapped, type AirtableMapping, type SourceMapping } from './mapping.js';
 
 // Conversión entre filas de Airtable y datos de Viralia, según config/airtable-fields.json.
 
-export interface AirtableRecord {
-  id: string;
-  createdTime?: string;
-  fields: Record<string, unknown>;
-}
-
-export type Platform = 'TIKTOK' | 'INSTAGRAM';
-export type SourceKind = 'PROPIA' | 'EXTERNA';
+export type { AirtableRecord, Platform, SourceKind };
 
 export interface NormalizedVideo {
   airtableRecordId: string;
@@ -24,6 +19,7 @@ export interface NormalizedVideo {
   likes: number | null;
   saves: number | null;
   comments: number | null;
+  shares: number | null;
   /** Instagram sin views: se usan likes (y comentarios, si hay) como métrica */
   usesAltMetric: boolean;
   publishedAt: Date | null;
@@ -88,33 +84,61 @@ function detectPlatform(url: string): Platform | null {
   return null;
 }
 
+const isHttpUrl = (text: string) => {
+  try {
+    const u = new URL(text.trim());
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Convierte una fila de Airtable en un video normalizado.
- * Devuelve null (con el motivo) si faltan los datos mínimos: link y cuenta.
+ * Descarta la fila (con el motivo) si faltan los datos mínimos: un link válido y la cuenta.
+ * Los datos opcionales vacíos o inválidos quedan en null; los inválidos se anotan en "warnings".
  */
 export function recordToVideo(
   record: AirtableRecord,
   source: SourceMapping,
   kind: SourceKind,
-): { video: NormalizedVideo } | { skipped: string } {
+): { video: NormalizedVideo; warnings: string[] } | { skipped: string } {
   const f = source.lectura;
   const get = (name: string | null) => (isMapped(name) ? record.fields[name] : undefined);
+  const warnings: string[] = [];
 
   const rawUrl = asText(get(f.link));
   if (!rawUrl) return { skipped: `sin link (campo "${f.link}")` };
+  if (!isHttpUrl(rawUrl)) return { skipped: `link inválido (campo "${f.link}": "${rawUrl.slice(0, 60)}")` };
   const account = asText(get(f.cuenta))?.replace(/^@/, '') ?? null;
   if (!account) return { skipped: `sin cuenta (campo "${f.cuenta}")` };
+
+  /** Número opcional: si hay un valor que no es número, se anota y queda null. */
+  const num = (dato: string, field: string | null) => {
+    const raw = get(field);
+    const n = asNumber(raw);
+    if (n == null && raw != null && raw !== '' && !(Array.isArray(raw) && raw.length === 0)) {
+      warnings.push(`${dato} no numérico en "${field}" (${JSON.stringify(raw).slice(0, 40)}): queda vacío`);
+    }
+    return n;
+  };
 
   const platformValue = asText(get(f.plataforma));
   const platform: Platform =
     (platformValue && source.valoresPlataforma[platformValue]) || detectPlatform(rawUrl) || source.plataformaPorDefecto;
 
   const externalId = asText(get(f.id)) ?? idFromUrl(rawUrl);
+  if (!externalId) warnings.push(`sin ID (campo "${f.id}") y no se pudo sacar del link: se deduplica por el link`);
   const url = rawUrl.trim();
   const dedupeKey = externalId ? `${platform.toLowerCase()}:${externalId}` : `url:${normalizeUrl(url)}`;
 
-  const views = asNumber(get(f.views));
+  const rawDate = get(f.fecha);
+  const publishedAt = asDate(rawDate);
+  if (!publishedAt && asText(rawDate)) warnings.push(`fecha inválida en "${f.fecha}" ("${asText(rawDate)}"): queda vacía`);
+
+  const views = num('views', f.views);
   return {
+    warnings,
     video: {
       airtableRecordId: record.id,
       kind,
@@ -124,11 +148,12 @@ export function recordToVideo(
       platform,
       account,
       views,
-      likes: asNumber(get(f.likes)),
-      saves: asNumber(get(f.guardados)),
-      comments: asNumber(get(f.comentarios)),
+      likes: num('likes', f.likes),
+      saves: num('guardados', f.guardados),
+      comments: num('comentarios', f.comentarios),
+      shares: num('shares', f.shares),
       usesAltMetric: platform === 'INSTAGRAM' && views == null,
-      publishedAt: asDate(get(f.fecha)),
+      publishedAt,
       caption: asText(get(f.descripcion)),
       label: asText(get(f.etiqueta)),
       knownHookText: asText(get(f.hookConocido)),

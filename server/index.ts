@@ -9,6 +9,8 @@ import { authRouter, isAuthenticated, requireAuth } from './auth.js';
 import { enqueue, startWorker } from './queue/queue.js';
 import './queue/jobs.js';
 import { getLastAirtableCheck, runAirtableCheck } from './modules/airtable/status.js';
+import { runAirtableSync } from './modules/airtable/service.js';
+import { listVideos, VideoListQuery } from './modules/videos/list.js';
 import type { MeResponse } from '../shared/api.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -62,6 +64,27 @@ app.get('/api/airtable/status', async (_req, res) => {
 });
 app.post('/api/airtable/verify', async (_req, res) => {
   res.json(await runAirtableCheck());
+});
+
+// Sincronización de las dos fuentes (solo lee Airtable; escribe en la base de Viralia)
+app.post('/api/airtable/sync', async (_req, res) => {
+  try {
+    res.json(await runAirtableSync());
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[airtable] sincronización fallida: ${message}`);
+    res.status(502).json({ error: message });
+  }
+});
+
+// Videos (pantalla Virales)
+app.get('/api/videos', async (req, res) => {
+  const parsed = VideoListQuery.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Filtros inválidos' });
+    return;
+  }
+  res.json(await listVideos(parsed.data));
 });
 
 app.use('/api', (_req, res) => {

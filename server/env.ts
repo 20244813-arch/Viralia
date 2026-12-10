@@ -13,6 +13,8 @@ const EnvSchema = z
     AIRTABLE_TOKEN: z.string().optional(),
     AIRTABLE_BASE_ID: z.string().optional(),
     AIRTABLE_VIEW: z.string().optional(),
+    /** Tabla de la fuente A (la que contiene AIRTABLE_VIEW). Si falta, se usa propia.tabla del mapeo */
+    AIRTABLE_OWN_TABLE: z.string().optional(),
     AIRTABLE_EXTERNAL_TABLE: z.string().optional(),
     AIRTABLE_HOOKS_TABLE: z.string().optional(),
 
@@ -36,7 +38,11 @@ const EnvSchema = z
 export type Env = z.infer<typeof EnvSchema>;
 
 function loadEnv(): Env {
-  const parsed = EnvSchema.safeParse(process.env);
+  // AIRTABLE_API_KEY se acepta como otro nombre de AIRTABLE_TOKEN
+  const parsed = EnvSchema.safeParse({
+    ...process.env,
+    AIRTABLE_TOKEN: process.env.AIRTABLE_TOKEN || process.env.AIRTABLE_API_KEY || undefined,
+  });
   if (!parsed.success) {
     // Solo se listan los nombres de las variables con problemas, nunca sus valores
     const problems = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');

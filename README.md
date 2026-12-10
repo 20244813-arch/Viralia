@@ -35,7 +35,7 @@ npm run db:local        # la enciende; deja esa terminal abierta (Ctrl+C la apag
 npm run db:local:stop   # solo si quedó encendida o bloqueada tras un corte
 ```
 
-Los datos quedan en `.pg-local/` y se conservan entre encendidos. Para verla con **Antares** (u otro cliente SQL) crea una conexión PostgreSQL con:
+Los datos quedan en `.pg-local/` y se conservan entre encendidos. La base se crea en UTF8, como Neon. Si tu `.pg-local/` es anterior al 2026-12-10 y una sincronización falla con un error de `WIN1252`, apaga la base, borra la carpeta `.pg-local/`, enciéndela de nuevo y ejecuta `npm run db:migrate`. Para verla con **Antares** (u otro cliente SQL) crea una conexión PostgreSQL con:
 
 | Campo | Valor |
 |---|---|
@@ -85,9 +85,10 @@ Van en `.env` (local) y en el panel de Railway. **Nunca en el código ni en los 
 | `DATABASE_URL` | Sí | Conexión a Postgres (local o Neon) |
 | `APP_PASSWORD` | Sí | Contraseña compartida del equipo para entrar |
 | `AI_MODE` | No (`mock`) | `mock` o `live` |
-| `AIRTABLE_TOKEN` | Desde la fase 2 | Token personal de Airtable (ver abajo) |
+| `AIRTABLE_TOKEN` | Desde la fase 2 | Token personal de Airtable (ver abajo). También se acepta con el nombre `AIRTABLE_API_KEY` |
 | `AIRTABLE_BASE_ID` | Desde la fase 2 | ID de la base (empieza con `app`) |
-| `AIRTABLE_VIEW` | Desde la fase 2 | Vista de videos propios (en la tabla `propia.tabla` del mapeo), p. ej. `viralia` |
+| `AIRTABLE_OWN_TABLE` | Recomendada | Tabla de videos propios (la que contiene la vista): `Video Tracking`. Sin ella se usa `propia.tabla` del mapeo |
+| `AIRTABLE_VIEW` | Desde la fase 2 | Vista de videos propios dentro de `AIRTABLE_OWN_TABLE`, p. ej. `viralia` |
 | `AIRTABLE_EXTERNAL_TABLE` | Desde la fase 2 | Tabla de virales externos: `Virales externos` |
 | `AIRTABLE_HOOKS_TABLE` | Desde la fase 2 | Tabla donde se guardan los hooks marcados como FINAL: `Hooks virales` |
 | `ANTHROPIC_API_KEY` | Solo `live` | API de Claude |
@@ -134,6 +135,20 @@ Al arrancar, y cada vez que pulses **Verificar Airtable** (pantalla Virales), Vi
 
 - Si falta algo o cambió de nombre, aparece un aviso rojo en todas las pantallas con el detalle (y una sugerencia si el nombre solo difiere en mayúsculas). También queda en el log del servidor.
 - Los datos obligatorios (id, link y cuenta de cada fuente, y el hook final) cuentan como **error**; los opcionales, como **aviso**: ese dato quedará vacío o no se escribirá.
+- También revisa los permisos del token (leer el esquema y leer registros de cada tabla) y los tipos: views, likes y saves numéricos; fecha de tipo fecha; link de tipo URL o texto. Un tipo distinto es **aviso**.
+- El panel muestra cada comprobación con su resultado (OK, aviso o error) y qué corregir.
+- `npm run verify:airtable` hace lo mismo desde la terminal contra la base real, **solo lectura**. Sale con código 1 si hay errores.
+
+### Sincronización
+
+**Sincronizar ahora** (pantalla Virales) o `npm run sync:airtable` leen **todos** los registros de las dos fuentes (Airtable entrega de 100 en 100; se siguen todas las páginas) y los guardan en la base de `DATABASE_URL`. En Airtable no se escribe nada.
+
+- Primero se verifica el esquema: si falta un campo obligatorio, no se sincroniza y se explica qué falta.
+- Se descartan, con su motivo, las filas sin link, con un link que no es URL o sin cuenta. Los datos opcionales vacíos o inválidos (likes, saves, descripción, fecha o número mal escrito) quedan en `null` y se reportan como aviso.
+- Un mismo video (mismo ID, o el mismo link si no hay ID) queda una sola vez aunque esté en ambas fuentes. Las métricas de la fuente propia mandan y lo que falte se completa con la externa.
+- Es idempotente: una segunda sincronización sin cambios en Airtable no crea ni modifica nada. Si cambian las views de un video, se actualiza ese mismo registro.
+- Si la base está dormida (Neon) o no responde, cada paso reintenta con espera creciente.
+- Las filas que se borren de Airtable **no** se borran de Viralia (todavía).
 
 ## 6. Comprobar que todo funciona
 

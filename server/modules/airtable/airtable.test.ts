@@ -3,81 +3,9 @@ import assert from 'node:assert/strict';
 import type { AirtableTable } from './client.js';
 import { loadMapping } from './mapping.js';
 import { buildHookFields, formatProofAccount, recordToVideo } from './records.js';
-import { verifyMapping, type VerifySettings } from './verify.js';
+import { verifyMapping } from './verify.js';
+import { realSchema, settings } from './fixtures.js';
 
-// Esquema real de la base "Project Tiktok" (solo las tablas que usa Viralia), leído el 2026-12-08.
-const f = (name: string, type: string, choices?: string[]) => ({
-  id: `fld${name.replace(/\W/g, '').slice(0, 14).padEnd(14, 'x')}`,
-  name,
-  type,
-  ...(choices ? { options: { choices: choices.map((c) => ({ id: `sel${c}`, name: c })) } } : {}),
-});
-
-const realSchema = (): AirtableTable[] => [
-  {
-    id: 'tblPhGtrrxZuCnzen',
-    name: 'Video Tracking',
-    primaryFieldId: 'x',
-    views: [
-      { id: 'v1', name: 'Grid view', type: 'grid' },
-      { id: 'v2', name: 'viralia', type: 'grid' },
-    ],
-    fields: [
-      f('ID_Video', 'singleLineText'),
-      f('Video Link', 'url'),
-      f('Views', 'number'),
-      f('Likes', 'number'),
-      f('Saves', 'number'),
-      f('Date', 'date'),
-      f('Comments', 'number'),
-      f('Username', 'singleLineText'),
-      f('Hook text', 'multipleLookupValues'),
-    ],
-  },
-  {
-    id: 'tblbEBIzsvsG0VtNo',
-    name: 'Virales externos',
-    primaryFieldId: 'x',
-    views: [{ id: 'v3', name: 'Grid view', type: 'grid' }],
-    fields: [
-      f('ID_Video', 'singleLineText'),
-      f('Video link', 'url'),
-      f('username', 'singleLineText'),
-      f('Platform', 'singleSelect', ['Tiktok', 'Instagram']),
-      f('Views', 'number'),
-      f('Post Date', 'date'),
-      f('Likes', 'number'),
-      f('Saves', 'number'),
-    ],
-  },
-  {
-    id: 'tblgPoG7IzrtBa0vn',
-    name: 'Hooks virales',
-    primaryFieldId: 'x',
-    views: [{ id: 'v4', name: 'Grid view', type: 'grid' }],
-    fields: [
-      f('Hook final', 'multilineText'),
-      f('Book', 'singleLineText'),
-      f('Chapter', 'singleLineText'),
-      f('Pages', 'singleLineText'),
-      f('Passage', 'multilineText'),
-      f('Phrase', 'multilineText'),
-      f('Why this hook', 'multilineText'),
-      f('Proof', 'url'),
-      f('Proof account + views', 'singleLineText'),
-      f('Source', 'singleSelect', ['Own', 'External']),
-      f('Formato sugerido', 'multilineText'),
-      f('Puntaje Gemini', 'number'),
-      f('Created', 'createdTime'),
-    ],
-  },
-];
-
-const settings: VerifySettings = {
-  ownView: 'viralia',
-  externalTable: 'Virales externos',
-  hooksTable: 'Hooks virales',
-};
 
 const mapping = () => loadMapping();
 const table = (schema: AirtableTable[], name: string) => schema.find((t) => t.name === name)!;
@@ -238,4 +166,21 @@ test('fila para "Hooks virales": formato del proof, Source y puntaje vacío en m
   assert.equal(live.Source, 'External');
   assert.equal(live['Puntaje Gemini'], 8);
   assert.equal(formatProofAccount('@a', null), '@a');
+});
+
+test('tipos: Views como texto o Post Date calculada dan aviso; las comprobaciones OK también se listan', () => {
+  const schema = realSchema();
+  const ext = table(schema, 'Virales externos');
+  ext.fields.find((x) => x.name === 'Views')!.type = 'singleLineText';
+  ext.fields.find((x) => x.name === 'Post Date')!.type = 'formula';
+  const r = verifyMapping(schema, mapping(), settings);
+  assert.equal(r.ok, true, 'un tipo distinto no impide sincronizar');
+  const views = r.checks.find((c) => c.label === 'Campo "Views" (views)' && c.where.includes('Virales externos'))!;
+  assert.equal(views.status, 'aviso');
+  assert.match(views.message, /se espera un valor numérico/);
+  assert.ok(views.fix);
+  const date = r.checks.find((c) => c.label === 'Campo "Post Date" (fecha)')!;
+  assert.equal(date.status, 'aviso');
+  assert.ok(r.checks.some((c) => c.status === 'ok' && c.label === 'Campo "Video link" (link)'));
+  assert.ok(r.checks.some((c) => c.status === 'ok' && c.label === 'Vista "viralia"'));
 });

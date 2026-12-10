@@ -16,6 +16,7 @@ const ReadFields = z.object({
   likes: FieldName,
   guardados: FieldName,
   comentarios: FieldName,
+  shares: FieldName.default(null),
   fecha: FieldName,
   descripcion: FieldName,
   etiqueta: FieldName,
