@@ -54,13 +54,20 @@ export const prismaVideoStore: VideoStore = {
   },
 
   async upsertVideos(videos) {
-    for (const part of chunks(videos, 50)) {
+    // Nuevos: en bloque (una consulta por cada 200). Existentes: actualización uno a uno.
+    const existing = new Set<string>();
+    for (const part of chunks(videos.map((v) => v.dedupeKey))) {
+      const rows = await withDbRetry(() =>
+        prisma.video.findMany({ where: { dedupeKey: { in: part } }, select: { dedupeKey: true } }),
+      );
+      for (const r of rows) existing.add(r.dedupeKey);
+    }
+    for (const part of chunks(videos.filter((v) => !existing.has(v.dedupeKey)))) {
+      await withDbRetry(() => prisma.video.createMany({ data: part, skipDuplicates: true }));
+    }
+    for (const part of chunks(videos.filter((v) => existing.has(v.dedupeKey)), 50)) {
       await withDbRetry(() =>
-        prisma.$transaction(
-          part.map(({ dedupeKey, ...data }) =>
-            prisma.video.upsert({ where: { dedupeKey }, create: { dedupeKey, ...data }, update: data }),
-          ),
-        ),
+        prisma.$transaction(part.map(({ dedupeKey, ...data }) => prisma.video.update({ where: { dedupeKey }, data }))),
       );
     }
   },
@@ -74,15 +81,35 @@ export const prismaVideoStore: VideoStore = {
       );
       for (const r of rows) ids.set(r.dedupeKey, r.id);
     }
-    for (const part of chunks(links, 50)) {
+    const toRow = ({ dedupeKey, ...rest }: SourceLink) => ({ ...rest, videoId: ids.get(dedupeKey)!, syncedAt: new Date() });
+
+    // Vínculos que ya existen (por tabla + registro) se actualizan; los demás se crean en bloque
+    const existing = new Set<string>();
+    for (const table of new Set(links.map((l) => l.airtableTable))) {
+      const recIds = links.filter((l) => l.airtableTable === table).map((l) => l.airtableRecordId);
+      for (const part of chunks(recIds)) {
+        const rows = await withDbRetry(() =>
+          prisma.videoSource.findMany({
+            where: { airtableTable: table, airtableRecordId: { in: part } },
+            select: { airtableRecordId: true },
+          }),
+        );
+        for (const r of rows) existing.add(sourceKey(table, r.airtableRecordId));
+      }
+    }
+    const isOld = (l: SourceLink) => existing.has(sourceKey(l.airtableTable, l.airtableRecordId));
+
+    for (const part of chunks(links.filter((l) => !isOld(l)))) {
+      await withDbRetry(() => prisma.videoSource.createMany({ data: part.map(toRow), skipDuplicates: true }));
+    }
+    for (const part of chunks(links.filter(isOld), 50)) {
       await withDbRetry(() =>
         prisma.$transaction(
-          part.map(({ dedupeKey, airtableTable, airtableRecordId, ...rest }) => {
-            const data = { ...rest, videoId: ids.get(dedupeKey)!, syncedAt: new Date() };
-            return prisma.videoSource.upsert({
+          part.map((l) => {
+            const { airtableTable, airtableRecordId, ...data } = toRow(l);
+            return prisma.videoSource.update({
               where: { airtableTable_airtableRecordId: { airtableTable, airtableRecordId } },
-              create: { airtableTable, airtableRecordId, ...data },
-              update: data,
+              data,
             });
           }),
         ),

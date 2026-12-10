@@ -59,10 +59,15 @@ Para probar la versión compilada, como en Railway: `npm run build` y luego `npm
 ## 2. Crear la base en Neon
 
 1. Entra a <https://console.neon.tech> y crea un proyecto (región cercana a la de Railway, por ejemplo AWS US East).
-2. En **Connect**, elige la rama `main`, la base `neondb` y **desactiva "Connection pooling"** (Prisma aplica las migraciones mejor con la conexión directa).
-3. Copia la cadena de conexión y agrégale `&connect_timeout=15` al final. Queda así:
-   `postgresql://usuario:clave@ep-xxxx.us-east-1.aws.neon.tech/neondb?sslmode=require&connect_timeout=15`
-4. Esa cadena es tu `DATABASE_URL` en Railway. No hace falta crear tablas a mano: el servidor aplica las migraciones al arrancar (`prisma migrate deploy`).
+2. En **Connect**, elige la rama `main` y la base `neondb`, y copia **dos** cadenas:
+   - Con **Connection pooling** activado (el host tiene `-pooler`): es `DATABASE_URL`, la que usa la app.
+   - Con **Connection pooling** desactivado: es `DIRECT_URL`, la que usa Prisma para las migraciones (por el pooler pueden fallar).
+3. Ponlas en `.env` (local) y en las variables de Railway:
+   ```
+   DATABASE_URL=postgresql://usuario:clave@ep-xxxx-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require
+   DIRECT_URL=postgresql://usuario:clave@ep-xxxx.us-east-1.aws.neon.tech/neondb?sslmode=require
+   ```
+4. No hace falta crear tablas a mano: el servidor aplica las migraciones al arrancar (`prisma migrate deploy`). Para la base local, `DIRECT_URL` es igual a `DATABASE_URL`.
 
 Neon suspende la base tras 5 minutos sin uso. Viralia reintenta la conexión mientras despierta, y la cola no consulta la base en bucle cuando no hay trabajo, para que Neon pueda suspenderse y no consuma horas de cómputo.
 
@@ -82,7 +87,8 @@ Van en `.env` (local) y en el panel de Railway. **Nunca en el código ni en los 
 
 | Variable | Obligatoria | Para qué |
 |---|---|---|
-| `DATABASE_URL` | Sí | Conexión a Postgres (local o Neon) |
+| `DATABASE_URL` | Sí | Conexión a Postgres (local, o la cadena pooled de Neon) |
+| `DIRECT_URL` | Sí | Conexión directa para migraciones (Neon sin `-pooler`; en local, igual a `DATABASE_URL`) |
 | `APP_PASSWORD` | Sí | Contraseña compartida del equipo para entrar |
 | `AI_MODE` | No (`mock`) | `mock` o `live` |
 | `AIRTABLE_TOKEN` | Desde la fase 2 | Token personal de Airtable (ver abajo). También se acepta con el nombre `AIRTABLE_API_KEY` |
