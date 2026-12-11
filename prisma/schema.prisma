@@ -161,16 +161,32 @@ model BookAnalysis {
   finishedAt   DateTime?
 }
 
+/// Biblioteca de patrones (prompts/02_patrones.md). Cada generación es una versión nueva; nunca se sobrescribe.
+/// analysisId null = biblioteca generada desde la pantalla "Biblioteca" (sin libro).
 model PatternLibrary {
-  id         String       @id @default(cuid())
-  analysisId String
-  analysis   BookAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  id         String        @id @default(cuid())
+  analysisId String?
+  analysis   BookAnalysis? @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  /// Correlativo dentro del mismo análisis de libro (o entre las bibliotecas sin libro)
   version    Int
+  status     JobStatus     @default(PENDIENTE)
+  /// Fuentes y filtros de videos usados (para regenerar con los mismos)
+  filters    Json
+  /// Videos enviados al modelo (solo análisis LISTO)
   videoIds   String[]
-  data       Json
-  createdAt  DateTime     @default(now())
+  /// Implementación usada: mock_fixtures | claude
+  method     String
+  model      String?
+  data       Json?
+  /// Resultado de la validación de evidencia: correcciones y descartes
+  checks     Json?
+  error      String?
+  attempts   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  finishedAt DateTime?
 
   @@unique([analysisId, version])
+  @@index([status])
 }
 
 model Candidate {
@@ -314,6 +330,7 @@ model ApiCall {
   ok               Boolean
   bookAnalysisId   String?
   videoId          String?
+  patternLibraryId String?
   createdAt        DateTime @default(now())
 
   @@index([createdAt])

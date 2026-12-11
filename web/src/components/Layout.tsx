@@ -6,6 +6,7 @@ import AirtableBanner from './AirtableBanner';
 
 const links = [
   { to: '/virales', label: 'Virales' },
+  { to: '/biblioteca', label: 'Biblioteca' },
   { to: '/guia', label: 'Guía de estilo' },
   { to: '/nuevo', label: 'Nuevo análisis' },
   { to: '/libros', label: 'Resultados' },

@@ -1,13 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { SyncReport, VideoListResponse } from '../../../shared/airtable';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { AnalysisFilter, SyncReport, VideoListResponse } from '../../../shared/airtable';
 import AirtablePanel from '../components/AirtablePanel';
-import { getVideos, syncAirtable, type VideoFilters } from '../api';
+import AnalysisDetail, { STATUS_LABEL, STATUS_STYLE, StatusBadge } from '../components/AnalysisDetail';
+import { analyzePending, getVideos, retryAnalysis, syncAirtable, type VideoFilters } from '../api';
+
+const ANALYSIS_FILTERS: AnalysisFilter[] = ['SIN_ANALIZAR', 'PENDIENTE', 'PROCESANDO', 'LISTO', 'INCOMPLETO', 'ERROR'];
 
 const fmt = (n: number | null) => (n == null ? '—' : n.toLocaleString('es-PE'));
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('es-PE', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
-const INITIAL: VideoFilters = { fuente: 'todas', plataforma: 'todas', minViews: '', maxViews: '', orden: 'views', page: 1 };
+const INITIAL: VideoFilters = {
+  fuente: 'todas',
+  plataforma: 'todas',
+  estado: 'todos',
+  minViews: '',
+  maxViews: '',
+  orden: 'views',
+  page: 1,
+};
 
 function SyncSummary({ report }: { report: SyncReport }) {
   return (
@@ -18,6 +29,9 @@ function SyncSummary({ report }: { report: SyncReport }) {
         <span>Sin cambios: <strong>{report.unchanged}</strong></span>
         <span>Fusionados entre fuentes: <strong>{report.mergedAcrossSources}</strong></span>
         <span>Total en la base: <strong>{report.totalVideos}</strong></span>
+        {report.analysisEnqueued != null && (
+          <span>Encolados para análisis: <strong>{report.analysisEnqueued}</strong></span>
+        )}
       </div>
       <ul className="space-y-1">
         {report.sources.map((s) => (
@@ -68,15 +82,19 @@ export default function Virales() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncReport, setSyncReport] = useState<SyncReport | null>(null);
 
+  // Solo se muestra la respuesta del último pedido (una lenta de filtros anteriores se descarta)
+  const loadSeq = useRef(0);
   const load = useCallback(async (f: VideoFilters) => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await getVideos(f));
+      const res = await getVideos(f);
+      if (seq === loadSeq.current) setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo cargar la lista');
+      if (seq === loadSeq.current) setError(err instanceof Error ? err.message : 'No se pudo cargar la lista');
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, []);
 
@@ -87,6 +105,37 @@ export default function Virales() {
   }, [filters, load]);
 
   const set = (patch: Partial<VideoFilters>) => setFilters((f) => ({ ...f, page: 1, ...patch }));
+
+  // Análisis: mientras haya videos en cola o procesando, la lista se actualiza sola cada 2 s
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [analysisMsg, setAnalysisMsg] = useState<string | null>(null);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const ac = data?.analysisCounts;
+  const inProgress = (ac?.PENDIENTE ?? 0) + (ac?.PROCESANDO ?? 0);
+  useEffect(() => {
+    if (!inProgress) return;
+    const t = setInterval(() => {
+      const seq = loadSeq.current;
+      void getVideos(filters)
+        .then((res) => seq === loadSeq.current && setData(res))
+        .catch(() => {});
+    }, 2000);
+    return () => clearInterval(t);
+  }, [inProgress, filters]);
+
+  const runAnalysis = async (fn: () => Promise<{ enqueued: number }>, label: string) => {
+    setAnalysisBusy(true);
+    setAnalysisMsg(null);
+    try {
+      const r = await fn();
+      setAnalysisMsg(r.enqueued ? `${r.enqueued} video(s) ${label}.` : 'No había videos para encolar.');
+      await load(filters);
+    } catch (err) {
+      setAnalysisMsg(err instanceof Error ? err.message : 'No se pudo encolar');
+    } finally {
+      setAnalysisBusy(false);
+    }
+  };
 
   const sync = async () => {
     setSyncing(true);
@@ -144,6 +193,60 @@ export default function Virales() {
       </section>
 
       <section className="rounded-xl border border-stone-200 bg-white p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-semibold">Análisis de videos</h2>
+          {data?.aiMode === 'mock' ? (
+            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+              Modo simulado: análisis desde fixtures/video, sin llamar a Claude ($0)
+            </span>
+          ) : (
+            <span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-900">
+              Modo live: Claude Haiku con web fetch (tiene costo)
+            </span>
+          )}
+          <div className="ml-auto flex gap-2">
+            <button
+              onClick={() => void runAnalysis(retryAnalysis, 'vuelven a la cola')}
+              disabled={analysisBusy || !((ac?.INCOMPLETO ?? 0) + (ac?.ERROR ?? 0))}
+              className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-40"
+            >
+              Reintentar incompletos y errores
+            </button>
+            <button
+              onClick={() => void runAnalysis(analyzePending, 'encolados para analizar')}
+              disabled={analysisBusy}
+              className="rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50"
+            >
+              Analizar pendientes
+            </button>
+          </div>
+        </div>
+        {ac && (
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+            {(['SIN_ANALIZAR', 'PENDIENTE', 'PROCESANDO', 'LISTO', 'INCOMPLETO', 'ERROR'] as const).map((s) => (
+              <li key={s}>
+                <button
+                  onClick={() => set({ estado: filters.estado === s ? 'todos' : s })}
+                  className={`rounded-full px-3 py-1 ${STATUS_STYLE[s]} ${filters.estado === s ? 'ring-2 ring-stone-900' : ''}`}
+                  title="Filtrar la lista por este estado"
+                >
+                  {STATUS_LABEL[s]}: <strong>{ac[s]}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {inProgress > 0 && (
+          <p className="mt-2 text-sm text-indigo-700">Analizando… {inProgress} en cola o en proceso (se actualiza solo).</p>
+        )}
+        {analysisMsg && <p className="mt-2 text-sm text-stone-600">{analysisMsg}</p>}
+        <p className="mt-2 text-xs text-stone-400">
+          Cada video se analiza una sola vez. Los incompletos (sin texto en pantalla, o con la descripción copiada) no se
+          usan en la biblioteca de patrones.
+        </p>
+      </section>
+
+      <section className="rounded-xl border border-stone-200 bg-white p-5">
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Fuente</div>
@@ -170,6 +273,21 @@ export default function Virales() {
               <option value="todas">Todas</option>
               <option value="TIKTOK">TikTok</option>
               <option value="INSTAGRAM">Instagram</option>
+            </select>
+          </label>
+          <label className="text-sm">
+            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Análisis</div>
+            <select
+              value={filters.estado}
+              onChange={(e) => set({ estado: e.target.value as AnalysisFilter })}
+              className="rounded-md border border-stone-300 px-2 py-1.5"
+            >
+              <option value="todos">Todos</option>
+              {ANALYSIS_FILTERS.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABEL[s as keyof typeof STATUS_LABEL]}
+                </option>
+              ))}
             </select>
           </label>
           <label className="text-sm">
@@ -223,7 +341,8 @@ export default function Virales() {
                 <th className="py-2 pr-3 text-right">Guardados</th>
                 <th className="py-2 pr-3">Fecha</th>
                 <th className="py-2 pr-3">Fuente</th>
-                <th className="py-2">Video</th>
+                <th className="py-2 pr-3">Análisis</th>
+                <th className="py-2">Acciones</th>
               </tr>
             </thead>
             <tbody className={loading ? 'opacity-50' : ''}>
@@ -250,8 +369,33 @@ export default function Virales() {
                       ))}
                     </div>
                   </td>
-                  <td className="py-2">
-                    <a href={v.url} target="_blank" rel="noreferrer" className="text-sky-700 underline">
+                  <td className="py-2 pr-3">
+                    <StatusBadge status={v.analysisStatus} />
+                    {v.hookPreview && (
+                      <div className="mt-1 max-w-xs truncate text-xs text-stone-500" title={v.hookPreview}>
+                        {v.hookPreview}
+                      </div>
+                    )}
+                    {!v.hookPreview && v.analysisNote && (
+                      <div className="mt-1 max-w-xs truncate text-xs text-stone-500" title={v.analysisNote}>
+                        {v.analysisNote}
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-2 whitespace-nowrap">
+                    <button onClick={() => setDetailId(v.id)} className="text-sky-700 underline">
+                      Ver
+                    </button>
+                    {(v.analysisStatus === 'INCOMPLETO' || v.analysisStatus === 'ERROR') && (
+                      <button
+                        onClick={() => void runAnalysis(() => retryAnalysis([v.id]), 'vuelve a la cola')}
+                        disabled={analysisBusy}
+                        className="ml-3 text-stone-900 underline disabled:opacity-40"
+                      >
+                        Reintentar
+                      </button>
+                    )}
+                    <a href={v.url} target="_blank" rel="noreferrer" className="ml-3 text-sky-700 underline">
                       Abrir
                     </a>
                   </td>
@@ -288,6 +432,10 @@ export default function Virales() {
           </div>
         )}
       </section>
+
+      {detailId && (
+        <AnalysisDetail videoId={detailId} onClose={() => setDetailId(null)} onChanged={() => void load(filters)} />
+      )}
     </section>
   );
 }

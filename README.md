@@ -155,9 +155,35 @@ Al arrancar, y cada vez que pulses **Verificar Airtable** (pantalla Virales), Vi
 - Es idempotente: una segunda sincronización sin cambios en Airtable no crea ni modifica nada. Si cambian las views de un video, se actualiza ese mismo registro.
 - Si la base está dormida (Neon) o no responde, cada paso reintenta con espera creciente.
 - Las filas que se borren de Airtable **no** se borran de Viralia (todavía).
+- Al terminar, los videos nuevos (sin análisis) se encolan para analizar. Los procesa el servidor (`npm run dev`); si sincronizas con `npm run sync:airtable` con el servidor apagado, quedan pendientes hasta que arranque.
 
-## 6. Comprobar que todo funciona
+## 6. Análisis de videos
+
+`analyzeVideo(video)` devuelve el JSON de `prompts/01_video.md` validado con Zod. Código en `server/modules/analysis/`.
+
+- **Modo simulado** (`AI_MODE=mock`, el actual): las respuestas salen de `fixtures/video/*.json`, asignadas de forma rotativa (hash del video + intento, así un reintento recibe otro fixture). `zz-simulado-incompleto.json` es **sintético** (hook en `null`) para poder ver los estados "Incompleto" y "Reintentar"; bórralo si no lo quieres.
+- **Modo real** (`AI_MODE=live` + `ANTHROPIC_API_KEY`): Claude Haiku 5.5 con web fetch, recibe el link y las métricas. Al activarlo, los análisis hechos en simulado se vuelven a encolar. Todavía no se ha ejecutado (se prueba en la fase 10).
+- Cola en la tabla `Job`; estados del análisis: pendiente, procesando, listo, incompleto, error. Paralelismo con `QUEUE_CONCURRENCY` (por defecto 3). Errores temporales (límite de uso, red, 5xx) se reintentan con espera creciente.
+- Cada video se analiza una sola vez: si ya está "listo" no se vuelve a encolar.
+- **Incompleto**: `hook_texto_pantalla` vacío, `null` o idéntico a la descripción del video. No se usa en la biblioteca de patrones.
+- JSON inválido: se reintenta hasta 2 veces; luego queda en **error** con el mensaje guardado.
+- El resultado se guarda en la base (`VideoAnalysis`). En Airtable solo se escribe si hay campos de análisis en el mapeo (hoy no hay: no se escribe).
+- Cada llamada al modelo (o al simulador) queda en `ApiCall` con tokens y costo.
+
+## 7. Biblioteca de patrones
+
+Pantalla **Biblioteca**. Claude Sonnet 5.5 recibe `prompts/02_patrones.md` con los videos elegidos y devuelve de 5 a 10 patrones con su evidencia. Código en `server/modules/patterns/`.
+
+- **Videos**: solo los de análisis **listo** (nunca incompletos ni con error), filtrados por fuente (propia / externa / ambas), cuenta, etiqueta, plataforma, views, fecha, tropes y tipo de hook. Se envían como máximo `maxVideos` (por defecto 150, los de más views) para controlar el costo; la pantalla muestra los tokens y el costo estimados antes de generar. Mínimo 10 videos.
+- **Versiones**: cada generación (y cada "Regenerar") es una versión nueva; las anteriores no se tocan. Hoy son bibliotecas sin libro; en la fase 6 cada análisis de libro tendrá las suyas, con la misma selección de videos.
+- **Evidencia verificada en código**: un video citado que no estaba entre los enviados se descarta; cuenta, fuente (propia/externa), plataforma, views, URL y hook se toman de la base, no del modelo; un patrón con 1 video queda con fuerza "media" y uno sin evidencia real se descarta. Con menos de 5 patrones válidos la respuesta cuenta como inválida.
+- JSON inválido: se reintenta hasta 2 veces; luego la versión queda en **error** con el motivo.
+- **Modo simulado**: el texto sale de `fixtures/patrones/*.json` y su evidencia se ancla a videos reales de la selección (mismo tipo de hook). Si un fixture cita un `video_id` o una URL de la selección, se respeta: puedes descargar el **Prompt** de una versión, pasárselo a Claude a mano y guardar la respuesta como fixture.
+- **Modo live** (fase 10, no ejecutado): Claude Sonnet 5.5 con streaming y `fallbacks: "default"` (si el modelo rechaza por política, el servidor reintenta con el modelo de respaldo).
+
+## 8. Comprobar que todo funciona
 
 - `GET /healthz` → `{"ok":true,"db":"ok","aiMode":"mock"}`
 - `npm test` corre las pruebas (incluye el mapeo de Airtable contra el esquema real de la base).
 - Con sesión iniciada, `POST /api/queue/ping` encola un trabajo de prueba y `GET /api/queue/jobs/<id>` muestra su estado.
+- `npm run test:db` corre las pruebas de la cola de análisis contra una base aparte (`viralia_test`, se crea sola en el Postgres de `DATABASE_URL`; no toca los datos reales).

@@ -10,7 +10,21 @@ import { enqueue, startWorker } from './queue/queue.js';
 import './queue/jobs.js';
 import { getLastAirtableCheck, runAirtableCheck } from './modules/airtable/status.js';
 import { runAirtableSync } from './modules/airtable/service.js';
-import { listVideos, VideoListQuery } from './modules/videos/list.js';
+import { getVideoDetail, listVideos, VideoListQuery } from './modules/videos/list.js';
+import { enqueuePendingAnalyses, retryAnalyses } from './modules/analysis/service.js';
+import { recoverInterruptedAnalyses } from './modules/analysis/job.js';
+import {
+  createLibrary,
+  getLibrary,
+  getLibraryPrompt,
+  listLibraries,
+  PatternRequestError,
+  previewSelection,
+  recoverInterruptedLibraries,
+  regenerateLibrary,
+} from './modules/patterns/service.js';
+import { filterOptions, MAX_VIDEOS_LIMIT, MIN_VIDEOS, ReferenceFilters } from './modules/patterns/selection.js';
+import { z } from 'zod';
 import type { MeResponse } from '../shared/api.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -86,6 +100,70 @@ app.get('/api/videos', async (req, res) => {
   }
   res.json(await listVideos(parsed.data));
 });
+app.get('/api/videos/:id', async (req, res) => {
+  const detail = await getVideoDetail(req.params.id);
+  if (!detail) {
+    res.status(404).json({ error: 'No existe' });
+    return;
+  }
+  res.json(detail);
+});
+
+// Análisis de videos (cola "analyze_video")
+app.post('/api/analysis/pending', async (_req, res) => {
+  res.json(await enqueuePendingAnalyses());
+});
+app.post('/api/analysis/retry', async (req, res) => {
+  const parsed = z.object({ videoIds: z.array(z.string().min(1)).max(1000).optional() }).safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'videoIds inválido' });
+    return;
+  }
+  res.json(await retryAnalyses(parsed.data.videoIds));
+});
+
+// Biblioteca de patrones (cola "build_pattern_library")
+app.get('/api/patterns/options', async (_req, res) => {
+  res.json({ ...(await filterOptions()), minVideos: MIN_VIDEOS, maxVideosLimit: MAX_VIDEOS_LIMIT, aiMode: env.AI_MODE });
+});
+app.post('/api/patterns/preview', async (req, res) => {
+  const parsed = ReferenceFilters.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: `Filtros inválidos: ${parsed.error.issues[0]?.message ?? ''}` });
+    return;
+  }
+  res.json(await previewSelection(parsed.data));
+});
+app.get('/api/patterns', async (_req, res) => {
+  res.json(await listLibraries());
+});
+app.post('/api/patterns', async (req, res) => {
+  const parsed = ReferenceFilters.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: `Filtros inválidos: ${parsed.error.issues[0]?.message ?? ''}` });
+    return;
+  }
+  res.status(201).json(await createLibrary({ filters: parsed.data }));
+});
+app.get('/api/patterns/:id', async (req, res) => {
+  const lib = await getLibrary(req.params.id);
+  if (!lib) {
+    res.status(404).json({ error: 'No existe' });
+    return;
+  }
+  res.json(lib);
+});
+app.post('/api/patterns/:id/regenerate', async (req, res) => {
+  res.status(201).json(await regenerateLibrary(req.params.id));
+});
+app.get('/api/patterns/:id/prompt', async (req, res) => {
+  const prompt = await getLibraryPrompt(req.params.id);
+  if (prompt == null) {
+    res.status(404).json({ error: 'No existe' });
+    return;
+  }
+  res.type('text/markdown; charset=utf-8').attachment(`prompt-patrones-${req.params.id}.md`).send(prompt);
+});
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
@@ -101,6 +179,10 @@ if (webDist) {
 
 // Errores: mensaje genérico al cliente, detalle (sin secretos) en el log
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof PatternRequestError) {
+    res.status(400).json({ error: err.message });
+    return;
+  }
   console.error('[http] error:', err instanceof Error ? err.message : err);
   res.status(500).json({ error: 'Error interno' });
 });
@@ -108,6 +190,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 async function main() {
   console.log(`Viralia arrancando (AI_MODE=${env.AI_MODE}${isMock ? ', modo simulado' : ''})`);
   await connectWithRetry();
+  await recoverInterruptedAnalyses();
+  await recoverInterruptedLibraries();
   await startWorker();
   app.listen(env.PORT, () => {
     console.log(`Servidor en http://localhost:${env.PORT}`);

@@ -1,0 +1,93 @@
+{
+  "_nota": "SIMULADO: respuesta de ejemplo con el formato de prompts/02_patrones.md, escrita a partir de los 5 análisis reales de fixtures/video. En modo simulado la evidencia se ancla a videos reales de la selección (mismo tipo de hook). Puedes reemplazar este archivo por una respuesta real de Claude.",
+  "patrones": [
+    {
+      "id": "P1",
+      "nombre": "NO BECAUSE WDYM + reacción del héroe",
+      "descripcion": "Texto en mayúsculas que arranca con 'NO BECAUSE WDYM', presenta al love interest con un dato exagerado (famoso, millones de seguidores) y corta con 'HIM IMMEDIATELY:' antes de la captura del libro con su respuesta.",
+      "tipo_hook": "no puedo creer que el libro diga esto",
+      "formato_visual": "captura + texto sobre selfie oscura con efecto; setup → 'HIM IMMEDIATELY:' → captura del libro",
+      "tropes_asociados": ["brother's best friend", "love interest famoso", "protective hero"],
+      "emocion": "deseo",
+      "por_que_funciona": "La incredulidad fingida valida la reacción de la lectora antes de que la tenga. El corte en 'HIM IMMEDIATELY:' abre un vacío de curiosidad que solo se cierra leyendo la captura, y la respuesta protectora del héroe entrega la fantasía de ser defendida en público.",
+      "evidencia": [{ "url": "https://www.tiktok.com/@aribookish19/video/7699294214223400222" }, { "url": "https://www.tiktok.com/@mariapiaandhertbr23/video/7701231509931429151" }, {}],
+      "fuerza": "alta",
+      "plantilla_hook": "NO BECAUSE WDYM [rol del héroe] is [dato exagerado]. BUT THE SECOND [situación que lo pone a prueba]\n\nHIM IMMEDIATELY:"
+    },
+    {
+      "id": "P2",
+      "nombre": "Escalada de tropes con giro final",
+      "descripcion": "Bloque de texto largo que apila tropes en orden ('Brother's best friend? WORSE.'), sube la apuesta con mayúsculas en cada línea y termina en un giro dramático citado del libro.",
+      "tipo_hook": "trope reveal",
+      "formato_visual": "B-roll de cara con efecto + bloque de texto largo fijo; audio en tendencia",
+      "tropes_asociados": ["brother's best friend", "second chance", "love interest famoso", "giro dramático"],
+      "emocion": "shock",
+      "por_que_funciona": "Cada línea promete un trope distinto y la lectora se queda para ver hasta dónde escala. La cita final con un giro (un embarazo, una llamada de la ex) convierte el resumen en un cliffhanger que pide leer el libro.",
+      "evidencia": [{ "url": "https://www.tiktok.com/@mariapiaandhertbr23/video/7696764726193179934" }, {}, {}],
+      "fuerza": "alta",
+      "plantilla_hook": "[Trope]? WORSE.\n[Pasado en una línea].\n[Presente con mayúsculas].\nBut just when [esperanza]...\n[Cita del giro]"
+    },
+    {
+      "id": "P3",
+      "nombre": "POV de fake dating con diálogo transcrito",
+      "descripcion": "Arranca con 'When she starts FAKE DATING…', plantea el conflicto en una línea en mayúsculas y transcribe un diálogo del libro donde el héroe deja en evidencia al rival.",
+      "tipo_hook": "POV/situación",
+      "formato_visual": "B-roll oscuro con efecto + diálogo del libro transcrito en pantalla",
+      "tropes_asociados": ["fake dating", "ex celoso", "brother's best friend"],
+      "emocion": "humor",
+      "por_que_funciona": "La lectora entra en la escena como protagonista y el diálogo funciona como muestra gratis del tono del libro. El remate del héroe da la satisfacción de ver perder al ex.",
+      "evidencia": [{ "url": "https://www.tiktok.com/@h0plessromantc33/video/7696759127678274829" }, {}],
+      "fuerza": "alta",
+      "plantilla_hook": "When she starts FAKE DATING [quién] to [objetivo]...\n\nONLY TO FIND OUT [giro]\n\n[diálogo textual del libro]"
+    },
+    {
+      "id": "P4",
+      "nombre": "Green flag inesperado del héroe famoso",
+      "descripcion": "Contraste entre el estatus del héroe (famoso, millones de seguidores) y una preocupación tierna y pequeña, con cara de incredulidad y captura subrayada.",
+      "tipo_hook": "red flag/green flag",
+      "formato_visual": "cara reaccionando + texto + captura del libro con resaltado de colores",
+      "tropes_asociados": ["fake dating", "love interest famoso", "héroe tierno"],
+      "emocion": "ternura",
+      "por_que_funciona": "El contraste estatus/ternura rompe la expectativa del famoso arrogante y lo vuelve un green flag. La cara de incredulidad modela la reacción y la captura subrayada sirve de prueba.",
+      "evidencia": [{ "url": "https://www.tiktok.com/@rosiereads195/video/7700160470338096414" }, {}],
+      "fuerza": "alta",
+      "plantilla_hook": "NO BECAUSE WDYM her [rol] is [estatus alto]. BUT HE'S MORE CONCERNED ABOUT [detalle tierno y pequeño]"
+    },
+    {
+      "id": "P5",
+      "nombre": "Dato exagerado en mayúsculas",
+      "descripcion": "Las palabras que cargan el gancho (FAMOUS, MILLIONS, BACK IN TOWN) van en mayúsculas para que se lean en el primer segundo aunque el texto sea largo.",
+      "tipo_hook": "trope reveal",
+      "formato_visual": "texto largo sobre B-roll; mayúsculas solo en las palabras clave",
+      "tropes_asociados": ["love interest famoso", "second chance"],
+      "emocion": "curiosidad",
+      "por_que_funciona": "En un scroll rápido la vista salta a las mayúsculas: el resumen del gancho se entiende en un vistazo y el resto del texto retiene a quien se queda.",
+      "evidencia": [{}, {}],
+      "fuerza": "media",
+      "plantilla_hook": "[frase normal] [PALABRA CLAVE] [frase normal] [DATO EXAGERADO]"
+    },
+    {
+      "id": "P6",
+      "nombre": "Reutilizar un hook que ya funcionó en otra cuenta",
+      "descripcion": "El mismo texto y la misma captura publicados en cuentas distintas con otro fondo visual vuelven a funcionar.",
+      "tipo_hook": "no puedo creer que el libro diga esto",
+      "formato_visual": "mismo texto y captura; cambia solo el fondo (selfie, lámpara, cara parcial)",
+      "tropes_asociados": ["love interest famoso", "protective hero"],
+      "emocion": "deseo",
+      "por_que_funciona": "Un hook probado no se agota en una cuenta: cada cuenta tiene otra audiencia. Cambiar el fondo evita que se vea como copia.",
+      "evidencia": [{}, {}],
+      "fuerza": "media",
+      "plantilla_hook": "[hook ya probado, sin cambios] + fondo nuevo"
+    }
+  ],
+  "observaciones_generales": [
+    "Los hooks que más rinden mezclan un trope reconocible con un dato exagerado del love interest.",
+    "El texto largo funciona cuando las palabras clave van en mayúsculas y el final deja una cita o un corte.",
+    "La captura del libro es la prueba: casi todos los videos la usan o transcriben el diálogo."
+  ],
+  "que_evitar": [
+    "Copiar la descripción del video como texto en pantalla.",
+    "Hooks sin conflicto: presentar el trope sin un giro o una reacción no retiene.",
+    "Mayúsculas en todo el texto: se pierden las palabras clave."
+  ]
+}

@@ -1,5 +1,18 @@
 import type { MeResponse } from '../../shared/api';
-import type { AirtableCheckReport, SyncReport, VideoListResponse } from '../../shared/airtable';
+import type {
+  AirtableCheckReport,
+  AnalysisFilter,
+  SyncReport,
+  VideoDetail,
+  VideoListResponse,
+} from '../../shared/airtable';
+import type {
+  LibraryDetail,
+  LibrarySummary,
+  PatternFilterOptions,
+  ReferenceFiltersInput,
+  SelectionPreview,
+} from '../../shared/patterns';
 
 export class ApiError extends Error {
   constructor(
@@ -33,6 +46,7 @@ export const syncAirtable = () => api<SyncReport>('/api/airtable/sync', { method
 export interface VideoFilters {
   fuente: 'todas' | 'propia' | 'externa' | 'ambas';
   plataforma: 'todas' | 'TIKTOK' | 'INSTAGRAM';
+  estado: AnalysisFilter;
   minViews: string;
   maxViews: string;
   orden: 'views' | 'fecha' | 'likes' | 'saves';
@@ -40,8 +54,31 @@ export interface VideoFilters {
 }
 
 export const getVideos = (f: VideoFilters) => {
-  const q = new URLSearchParams({ fuente: f.fuente, plataforma: f.plataforma, orden: f.orden, page: String(f.page) });
+  const q = new URLSearchParams({
+    fuente: f.fuente,
+    plataforma: f.plataforma,
+    estado: f.estado,
+    orden: f.orden,
+    page: String(f.page),
+  });
   if (f.minViews.trim()) q.set('minViews', f.minViews.trim());
   if (f.maxViews.trim()) q.set('maxViews', f.maxViews.trim());
   return api<VideoListResponse>(`/api/videos?${q}`);
 };
+
+export const getVideoDetail = (id: string) => api<VideoDetail>(`/api/videos/${encodeURIComponent(id)}`);
+export const analyzePending = () => api<{ enqueued: number }>('/api/analysis/pending', { method: 'POST' });
+export const retryAnalysis = (videoIds?: string[]) =>
+  api<{ enqueued: number }>('/api/analysis/retry', { method: 'POST', body: JSON.stringify({ videoIds }) });
+
+// Biblioteca de patrones
+export const getPatternOptions = () => api<PatternFilterOptions>('/api/patterns/options');
+export const previewPatterns = (f: ReferenceFiltersInput) =>
+  api<SelectionPreview>('/api/patterns/preview', { method: 'POST', body: JSON.stringify(f) });
+export const listPatternLibraries = () => api<LibrarySummary[]>('/api/patterns');
+export const createPatternLibrary = (f: ReferenceFiltersInput) =>
+  api<LibrarySummary>('/api/patterns', { method: 'POST', body: JSON.stringify(f) });
+export const getPatternLibrary = (id: string) => api<LibraryDetail>(`/api/patterns/${encodeURIComponent(id)}`);
+export const regeneratePatternLibrary = (id: string) =>
+  api<LibrarySummary>(`/api/patterns/${encodeURIComponent(id)}/regenerate`, { method: 'POST' });
+export const patternPromptUrl = (id: string) => `/api/patterns/${encodeURIComponent(id)}/prompt`;

@@ -20,10 +20,12 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "test": "node --import tsx --test \"server/**/*.test.ts\"",
+    "test:db": "node scripts/test-db.mjs",
     "verify:airtable": "tsx --env-file-if-exists=.env server/scripts/verify-airtable.ts",
     "sync:airtable": "tsx --env-file-if-exists=.env server/scripts/sync-airtable.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@prisma/client": "6.19.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",

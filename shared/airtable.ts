@@ -90,6 +90,8 @@ export interface SyncReport {
   totalVideos: number;
   /** Avisos del esquema (campos opcionales faltantes, tipos) */
   schemaWarnings: string[];
+  /** Videos sin análisis encolados para analizar al terminar la sincronización */
+  analysisEnqueued?: number;
 }
 
 // ---------- Lista de videos (pantalla Virales) ----------
@@ -108,8 +110,15 @@ export interface VideoListItem {
   publishedAt: string | null;
   caption: string | null;
   sources: SourceKind[];
-  analysisStatus: string | null;
+  analysisStatus: AnalysisStatus | null;
+  /** Hook detectado (primeros 120 caracteres), si el análisis lo tiene */
+  hookPreview: string | null;
+  /** Motivo de INCOMPLETO o mensaje de ERROR */
+  analysisNote: string | null;
 }
+
+export type AnalysisStatus = 'PENDIENTE' | 'PROCESANDO' | 'LISTO' | 'INCOMPLETO' | 'ERROR';
+export type AnalysisFilter = 'todos' | 'SIN_ANALIZAR' | AnalysisStatus;
 
 export interface VideoListResponse {
   items: VideoListItem[];
@@ -118,5 +127,24 @@ export interface VideoListResponse {
   pageSize: number;
   /** Totales sin filtros, para los contadores de la pantalla */
   counts: { all: number; propia: number; externa: number; ambas: number };
+  /** Videos por estado de análisis (SIN_ANALIZAR = sin fila de análisis) */
+  analysisCounts: Record<'SIN_ANALIZAR' | AnalysisStatus, number>;
+  aiMode: 'mock' | 'live';
   lastSync: SyncReport | null;
+}
+
+export interface VideoDetail extends VideoListItem {
+  analysis: {
+    status: AnalysisStatus;
+    method: string;
+    model: string | null;
+    attempts: number;
+    incompleteReason: string | null;
+    error: string | null;
+    analyzedAt: string | null;
+    airtableWrittenAt: string | null;
+    /** JSON validado de prompts/01_video.md */
+    data: Record<string, unknown> | null;
+  } | null;
+  knownHookText: string | null;
 }

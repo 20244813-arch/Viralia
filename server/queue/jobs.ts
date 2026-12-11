@@ -9,3 +9,9 @@ registerJob('ping', async (payload: { failTimes?: number }, job) => {
   }
   return { pong: true, attempts: job.attempts, at: new Date().toISOString() };
 });
+
+// Fase 3: análisis de videos ("analyze_video")
+import '../modules/analysis/service.js';
+
+// Fase 4: biblioteca de patrones ("build_pattern_library")
+import '../modules/patterns/service.js';

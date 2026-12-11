@@ -17,6 +17,8 @@ Responde SOLO con JSON válido:
   "tropes": ["..."],
   "emocion_disparada": "curiosidad | deseo | indignación | ternura | shock | identificación | humor",
   "por_que_funciona": "2–3 frases sobre el mecanismo psicológico concreto",
-  "idioma": "es | en | otro"
+  "idioma": "es | en | otro",
+  "descripcion": "la descripción (caption) del video tal como aparece, o null",
+  "error": "null, o el motivo si no pudiste abrir el video o leer su texto"
 }
 Reglas: transcribe el texto en pantalla de forma literal; nada fuera del JSON.

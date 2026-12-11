@@ -38,7 +38,10 @@ export interface ListResult {
   pages: number;
 }
 
-type FetchFn = (url: string, init: { headers: Record<string, string> }) => Promise<Response>;
+type FetchFn = (
+  url: string,
+  init: { headers: Record<string, string>; method?: string; body?: string },
+) => Promise<Response>;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -77,6 +80,22 @@ export class AirtableClient {
       'schema',
     );
     return body.tables;
+  }
+
+  /** Actualiza campos de un registro (PATCH). Requiere el permiso data.records:write. */
+  async updateRecord(table: string, recordId: string, fields: Record<string, unknown>): Promise<void> {
+    const res = await this.fetchFn(
+      `${API}/${encodeURIComponent(this.baseId)}/${encodeURIComponent(table)}/${encodeURIComponent(recordId)}`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields, typecast: true }),
+      },
+    );
+    if (!res.ok) {
+      const msg = res.status === 403 ? 'al token le falta el permiso data.records:write' : await describeError(res, 'records');
+      throw new AirtableError(res.status, `No se pudo escribir en Airtable: ${msg}`);
+    }
   }
 
   /**

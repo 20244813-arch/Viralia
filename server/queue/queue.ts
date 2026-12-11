@@ -9,6 +9,9 @@ import { env } from '../env.js';
 
 export type JobHandler = (payload: any, job: Job) => Promise<unknown>;
 
+/** Lanzarlo desde un handler marca el trabajo como ERROR sin reintentar (el fallo no es temporal). */
+export class PermanentJobError extends Error {}
+
 const handlers = new Map<string, JobHandler>();
 const STALE_LOCK_MS = 15 * 60 * 1000;
 const BASE_BACKOFF_MS = 5_000;
@@ -67,7 +70,7 @@ async function runJob(job: Job) {
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const retry = job.attempts < job.maxAttempts;
+    const retry = job.attempts < job.maxAttempts && !(err instanceof PermanentJobError);
     const delay = BASE_BACKOFF_MS * 2 ** (job.attempts - 1);
     console.warn(`[cola] ${job.type} ${job.id} falló (intento ${job.attempts}/${job.maxAttempts}): ${message}`);
     await withDbRetry(() =>
@@ -132,7 +135,10 @@ async function releaseStaleLocks() {
       data: { status: 'PENDIENTE', lockedAt: null },
     }),
   );
-  if (count) console.log(`[cola] ${count} trabajo(s) recuperados tras un reinicio`);
+  if (count) {
+    console.log(`[cola] ${count} trabajo(s) bloqueados vuelven a la cola`);
+    kick();
+  }
 }
 
 export async function startWorker() {

@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Placeholder from './pages/Placeholder';
 import Virales from './pages/Virales';
+import Biblioteca from './pages/Biblioteca';
 import { AirtableStatusProvider } from './airtableStatus';
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/virales" replace />} />
           <Route path="/virales" element={<Virales />} />
+          <Route path="/biblioteca" element={<Biblioteca />} />
           <Route path="/guia" element={<Placeholder title="Guía de estilo" phase={5} />} />
           <Route path="/nuevo" element={<Placeholder title="Nuevo análisis" phase={6} />} />
           <Route path="/libros" element={<Placeholder title="Resultados del libro" phase={6} />} />

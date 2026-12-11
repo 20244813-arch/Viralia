@@ -1,0 +1,16 @@
+{
+  "_nota": "SIMULADO, no es un análisis real. Representa un video cuyo texto en pantalla no se pudo leer, para probar en la UI el estado 'incompleto' y el botón Reintentar. Bórralo si no lo quieres en la rotación.",
+  "descripcion": "📕: Falling for Mr. October by Angela Casella #fallromance #romancebooks",
+  "hook_texto_pantalla": null,
+  "hook_audio": null,
+  "texto_completo_pantalla": [],
+  "captura_libro": { "aparece": false, "texto_visible": null, "frase_destacada": null },
+  "libro_identificado": "Falling for Mr. October — Angela Casella",
+  "formato_visual": "no se pudo determinar",
+  "tipo_hook": "otro",
+  "tropes": [],
+  "emocion_disparada": "curiosidad",
+  "por_que_funciona": "No se pudo analizar: el texto en pantalla no era legible.",
+  "idioma": "en",
+  "error": "No se pudo leer el texto en pantalla del video"
+}
