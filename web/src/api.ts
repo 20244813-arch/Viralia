@@ -13,6 +13,12 @@ import type {
   ReferenceFiltersInput,
   SelectionPreview,
 } from '../../shared/patterns';
+import type {
+  CreateStyleGuideRequest,
+  StyleGuideOptions,
+  StyleGuideState,
+  StyleGuideSummary,
+} from '../../shared/styleGuide';
 
 export class ApiError extends Error {
   constructor(
@@ -82,3 +88,9 @@ export const getPatternLibrary = (id: string) => api<LibraryDetail>(`/api/patter
 export const regeneratePatternLibrary = (id: string) =>
   api<LibrarySummary>(`/api/patterns/${encodeURIComponent(id)}/regenerate`, { method: 'POST' });
 export const patternPromptUrl = (id: string) => `/api/patterns/${encodeURIComponent(id)}/prompt`;
+
+// Guía de estilo
+export const getStyleGuideOptions = () => api<StyleGuideOptions>('/api/style-guides/options');
+export const getStyleGuideState = () => api<StyleGuideState>('/api/style-guides');
+export const createStyleGuide = (req: CreateStyleGuideRequest) =>
+  api<StyleGuideSummary>('/api/style-guides', { method: 'POST', body: JSON.stringify(req) });

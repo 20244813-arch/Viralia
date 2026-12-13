@@ -67,9 +67,6 @@ export const AirtableMappingSchema = z.object({
 
 export type AirtableMapping = z.infer<typeof AirtableMappingSchema>;
 export type SourceMapping = z.infer<typeof SourceConfig>;
-export type ReadFieldKey = keyof z.infer<typeof ReadFields>;
-export type AnalysisWriteKey = keyof z.infer<typeof AnalysisWriteFields>;
-export type HookWriteKey = keyof z.infer<typeof HookWriteFields>;
 
 export const MAPPING_FILE = path.resolve(process.cwd(), 'config/airtable-fields.json');
 

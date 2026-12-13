@@ -116,15 +116,30 @@ model VideoAnalysis {
 
 // ---------- Módulo 6: guía de estilo (la conversación original no se guarda) ----------
 
+/// Una sola guía en uso (isActive; índice único parcial en la migración). Subir otra conversación crea una fila
+/// nueva que, al quedar lista, reemplaza a la anterior. Las filas no activas son subidas en curso o fallidas.
 model StyleGuide {
-  id          String   @id @default(cuid())
-  version     Int      @unique
-  sourceTitle String?
-  data        Json
-  isActive    Boolean  @default(false)
-  /// true si se editó a mano después de generarla
-  editedByHand Boolean @default(false)
-  createdAt   DateTime @default(now())
+  id           String    @id @default(cuid())
+  /// Título de la conversación elegida (exportación) o el que se escribió
+  sourceTitle  String?
+  /// texto | json | html | pdf
+  sourceKind   String    @default("texto")
+  /// Nombres de los archivos fuente, en el orden usado (los archivos no se guardan)
+  sourceFiles  String[]
+  /// Manuscrito asociado como contexto (opcional)
+  bookId       String?
+  book         Book?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  status       JobStatus @default(LISTO)
+  method       String?
+  model        String?
+  /// Partes en que se dividió la conversación (PDF grandes o texto muy largo)
+  parts        Int       @default(1)
+  pages        Int?
+  data         Json?
+  error        String?
+  isActive     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  finishedAt   DateTime?
 }
 
 // ---------- Módulos 3, 4 y 5: libro, biblioteca, pasajes, hooks, revisión ----------
@@ -139,6 +154,7 @@ model Book {
   structure      Json
   sourceFormat   String
   analyses       BookAnalysis[]
+  styleGuides    StyleGuide[]
   createdAt      DateTime       @default(now())
 }
 
@@ -331,6 +347,7 @@ model ApiCall {
   bookAnalysisId   String?
   videoId          String?
   patternLibraryId String?
+  styleGuideId     String?
   createdAt        DateTime @default(now())
 
   @@index([createdAt])

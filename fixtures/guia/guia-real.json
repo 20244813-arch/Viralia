@@ -1,0 +1,211 @@
+{
+  "tono": "Suena como una lectora de BookTok reaccionando en voz alta a su libro favorito: dramática, fangirl, a veces unhinged o graciosa, a veces devastadora, nunca como sinopsis editorial ni marketing. El hook vende una fantasía romántica o una contradicción (el hombre más peligroso de la ciudad se derrite por ella; ella lo apuñala y él la defiende) y deja que el diálogo del libro dé el golpe final. Inglés estadounidense natural de TikTok, con mayúsculas estratégicas y palabras censuradas tipo algospeak.",
+  "reglas": [
+    "Formato face video (texto sobre la cara de quien graba): HOOK + fragmento/diálogo del libro adaptado + PAYOFF al final. Es una microescena, no un resumen ni un carrusel de slides. La secuencia es hook → tensión → diálogo → línea que remata.",
+    "El hook va en tercera persona (she/he/her/his) por defecto. 'You're telling me…' sirve como voz de lectora, porque sigue hablando de ella y de él. Usa segunda persona o POV solo si se pide. Usa primera persona solo al imitar un viral concreto que la usa (storytime tipo 'Screaming and kicking my feet bc…'); un storytime en primera persona hecho sin ese modelo fue rechazado por 'raro'.",
+    "Varía la entrada: no todo empieza con 'When'. Elige el starter que mejor le queda a la escena (NO BC WDYM, Unfortunately I LOVE when, You're telling me, HIM:/ALSO HIM:, CRYING because, [TROPE]? Worse., etc.). No fuerces 'Not to be dramatic' si no encaja. No uses 'Enemies to lovers? Worse.' como hook por defecto.",
+    "No reveles el payoff en el hook. Si la gracia es que él pide su helicóptero, el hook vende que entra en pánico y el helicóptero llega en el diálogo. Si el remate es 'you can use it to stitch your wedding gown', el hook no menciona el vestido de novia. Si el remate es su edad, el hook no dice la edad exacta.",
+    "Vende la fantasía o la contradicción, no la trama: él dice que no siente nada → se rompe en cuanto ella llora; ella lo apuñala → él la defiende de su propia familia; matrimonio falso → posesividad real; el más temido de la ciudad → se desarma por ella.",
+    "Da el contexto mínimo para que alguien que no leyó el libro entienda quién es ella, quién es él, qué relación tienen y por qué el momento pega. Usa identificadores con gancho en lugar de nombres: the Italian mafia Don, her mafia husband, his arranged wife, his FAKE FIANCÉE, her dad's best friend, his OWN BROTHER, her grumpy boss.",
+    "Da identidad concreta a la protagonista cuando aporta: '22-year-old BALLERINA' es mejor que 'girl'; 'his literal SOUS CHEF' es mejor que 'employee'; nombra explícitamente que es 'curvy' (dice que eso pega más en TikTok); 'sick fashion designer' es mejor que otras palabras porque genera suspenso.",
+    "Prefiere la intriga al dato exacto cuando el dato mata la curiosidad: 'WAYYY OLDER than her' en vez de '14 years older'.",
+    "Conecta el hook directamente con el diálogo. Nada de párrafos de transición: el lector enganchado se pierde. Si falta contexto, mételo dentro del hook o en una sola micro-línea de acción.",
+    "En el cuerpo, quédate solo con lo importante de los diálogos y narra o explica solo lo imprescindible. Los textos largos en el cuerpo hacen todo más pesado. Recorta las líneas repetidas o que no empujan hacia el remate.",
+    "No inventes acontecimientos que no pasan en el libro. Puedes recortar, unir líneas, cambiar la narración por etiquetas (HER:/HIM:/HIS BROTHER:) y añadir micro-acciones cortas que muestren la escena (She c0vghs. / he winces when the w0vnd in his chest protests). Antes de afirmar algo de la trama, compruébalo en el manuscrito.",
+    "Las micro-acciones visuales pegan más que las descripciones estáticas. Ejemplo: en vez de mencionar el vendaje sobre su esternón, 'his face lights up… only to wince when the w0vnd in his chest protests'.",
+    "Termina en la línea más fuerte. Si le falta fuerza, puedes añadir un remate corto de acción o voz que esté en la escena (ej.: después de 'She's. My. Wife.', que su voz se quiebra o retumba).",
+    "Cuando el valor de la escena es lo que él piensa, muéstralo con una etiqueta de pensamiento interno ('Him in his head:', 'MEANWHILE HIM IN HIS HEAD:', 'But the truth?') y no lo cuentes en el hook.",
+    "Censura con algospeak las palabras sensibles, tanto en el hook como en el cuerpo: pr3.gnant, dang.er0us, k!dn4pped, ST4.B.S, K!LL3.D, gvn, hvrt, w0vnd, h4.r.m, c0ffin, FVNERAL, f.v.k, cr!me, kn!fe, !nsecvre, c0vghs, D3.SPERATE.",
+    "Usa MAYÚSCULAS solo en las palabras que venden el trope o el giro (STABS, WEDDING DAY, BROTHER, FAKE FIANCÉE, ONE MONTH, MULTIPLE breakfast options, OAR, FUNERAL), no en frases enteras. La excepción son starters que van enteros en mayúsculas, como YOU DON'T UNDERSTAND.",
+    "Construye el hook en dos tiempos, separados por '…' o salto de línea: primero el setup y después el giro con 'but / only to / and suddenly / until / so / except this man…'. Cierra con '???' cuando el tono es de incredulidad (NO BC WDYM).",
+    "Escoge una sola emoción por versión: o funny o sad. Si la escena sirve para ambas, haz versiones separadas. Mezclar las dos y dejar una pregunta al aire 'no vende nada'.",
+    "En escenas tristes o de malentendido, usa la ironía dramática: el lector sabe algo que él no sabe (ella huye porque está embarazada; él cree que lo traicionó con su hermano). Recursos: 'BUT SHE HAS NO IDEA…', 'WHAT HE DIDN'T KNOW:'.",
+    "Cuando la persona escriba la idea en spanglish, entiende el concepto y pásalo a inglés natural sin traducir literalmente. Conserva su idea y su starter si funcionan, y arregla solo el wording. Si te pide mantener su hook original, mantenlo.",
+    "Elige bien la palabra con más peso emocional: 'ABANDONED her' es mejor que 'walked away'; 'No. YOU'RE the one who needs to go' deja claro a quién echa él ('go' en vez de 'leave').",
+    "Para reciclar un viral propio: conserva el núcleo y el payoff exactos (ej.: funeral → beso → 'his eyes SNAP OPEN' → 'Hello, Beauty'). Cambia la entrada, el starter y el wording para que parezca un video nuevo y para que IG no lo banee. Las variaciones tienen que ser igual de buenas que el original.",
+    "Para imitar un viral de otra creadora del mismo género, cópiale la estructura casi exacta (starter, número de líneas, ritmo, largo) y adáptala a la escena del libro.",
+    "El estilo depende del formato. FACE VIDEO + fragmento: hook corto y el diálogo hace el trabajo. FACE VIDEO + Kindle SS: como el screenshot es corto, el hook hace todo el trabajo y el Kindle SS solo da el golpe final; el hook no debe pasar del largo del hook modelo. SLIDES: el hook puede ser más explicativo, porque el lector tiene que entender el Kindle SS después, y va en un solo slide (no slide 2). FULL TEXT ON SCREEN: lo que crearon por su cuenta funcionó mal en vistas, así que se pega al máximo a estructuras de virales de otras creadoras.",
+    "Al trabajar una escena, entrega varias opciones completas (hook + texto del cuerpo armado), con ángulos realmente distintos, y explica brevemente por qué funciona cada una."
+  ],
+  "estructuras": [
+    {
+      "nombre": "NO BECAUSE WDYM / NO BC WDYM",
+      "plantilla": "NO BC WDYM [ella/él hace algo extremo, con CAPS en el trope]… and [la reacción absurda o contradictoria de él]??? → diálogo → remate",
+      "ejemplo": "NO BECAUSE WDYM she ST4.B.S her new mafia husband at their wedding... and the next morning this man is in the kitchen making her MULTIPLE breakfast options because he wasn’t sure what she’d like???"
+    },
+    {
+      "nombre": "When (clásico)",
+      "plantilla": "When she's [situación + quién es él con superlativo]… and [giro]. → diálogo",
+      "ejemplo": "When she's pr3.gnant with the most dang.er0us man in the city's child... and suddenly starts feeling unwell."
+    },
+    {
+      "nombre": "Unfortunately I LOVE when",
+      "plantilla": "Unfortunately I LOVE when [trope/situación]… so [lo que pide/hace]. → diálogo",
+      "ejemplo": "Unfortunately I LOVE when she's never been in a REAL relationship before. So when she becomes the mafia boss's FAKE FIANCÉE, all she asks for are the ROMANTIC GESTURES she's always missed out on."
+    },
+    {
+      "nombre": "You're telling me (I have to read a book where)",
+      "plantilla": "You're telling me [I have to read a book where] [premisa exagerada en CAPS]??? → diálogo",
+      "ejemplo": "You’re telling me I have to read a book where the mafia boss is SO D3.SPERATE to marry her that he offers her 1 MILLION just to agree to be his wife for ONE MONTH???"
+    },
+    {
+      "nombre": "When I say I want [TROPE], I mean",
+      "plantilla": "When I say I want [TROPE], I mean [ella hace X]… but God forbid [Y]. → diálogo",
+      "ejemplo": "When I say I want POSSESSIVE, I mean she can literally attack her mafia captor... but God forbid one of HIS OWN MEN tries to protect him from her."
+    },
+    {
+      "nombre": "HIM: / ALSO HIM: / HER:",
+      "plantilla": "HIM: [quién es + lo que dice o aparenta]\nALSO HIM: [la contradicción, el momento en que se delata]\nHER: “…” / HIM: “…” (diálogo con etiquetas)",
+      "ejemplo": "HIM: Ruthless Italian Mafia Don who insists she's JUST his ARRANGED WIFE. Nothing more.\nALSO HIM: The SECOND his PREGNANT wife starts feeling unwell...\n“If anything happens to you, Tesoro Mio, I won't be able to bear it.”\nHER: “I’m sure I’ll be okay.”\nShe c0vghs.\nHIM, already grabbing his phone: “Ready my helicopter. I'm taking my wife to the hospital.”"
+    },
+    {
+      "nombre": "[TROPE]? Worse.",
+      "plantilla": "[Trope]? Worse. + 1–3 líneas que escalan la premisa (opcional: 'cue the most PATHETIC yearning') → fragmento",
+      "ejemplo": "Enemies to lovers? Worse. He's her dad's BEST friend, 23 years older than her & the man she's been secretly in love with."
+    },
+    {
+      "nombre": "CRYING because",
+      "plantilla": "CRYING because [lo que ella cree o quiere]… But [lo que pasa]… And when she confronts him, THIS is his response: → confesión/diálogo",
+      "ejemplo": "CRYING because she married a billionaire who made it CLEAR their marriage was nothing more than a BUSINESS ARRANGEMENT... But on their WEDDING NIGHT, she wakes up to find her husband's side of the bed empty... And when she confronts him, THIS is his response:"
+    },
+    {
+      "nombre": "YOU DON'T UNDERSTAND (storytelling escalado)",
+      "plantilla": "YOU DON'T UNDERSTAND. [cadena de hechos cada vez más extremos, en CAPS]… → el Kindle SS da el último golpe (formato hook + Kindle SS)",
+      "ejemplo": "YOU DON'T UNDERSTAND. They were childhood sweethearts before she disappeared off the face of the earth and he's spent YEARS searching for her and when he finally finds her THEY'RE BOTH ASSASSINS BUT FOR RIVAL BOSSES AND SHE HAS AMNESIA AND TRIES TO DELETE HIM REPEATEDLY"
+    },
+    {
+      "nombre": "Trope declaration / micro trope",
+      "plantilla": "My most BESTEST TROPE / When the trope is… + escena concreta → 'and says—' + línea",
+      "ejemplo": "My most BESTEST TROPE: When she’s legit the morally grey one with the unalive list so when the 6’2 cruel enemy FINDS HER, he forces the mask off her face only to find her SMILING back at him and says— “REMEMBER ME, darling?”"
+    },
+    {
+      "nombre": "Reacción directa",
+      "plantilla": "NO. WHEN. I. SAID. [TROPE] I MEANT— / WAIT so she's… + mini relato → línea",
+      "ejemplo": "NO. WHEN. I. SAID. ENEMIES to LOVERS I MEANT— He literally walks up to the scene like SHE doesn’t want to unalive HIM. She PUTS the gvn to his head and he just grabs it, smiles at her, pushes it closer and says— “Make my day and try. I want you to.”"
+    },
+    {
+      "nombre": "Ironía dramática / información oculta",
+      "plantilla": "[Lo que él hace o cree]… WHAT HE DIDN'T KNOW: / BUT SHE HAS NO IDEA… [lo que el lector sabe]",
+      "ejemplo": "He's her ENEMY who thinks she's a spoiled rich girl who needs to be taught a lesson, so he LOCKS her in her room for a week to teach her a lesson. WHAT HE DIDN'T KNOW: she spent years in therapy to recover from locked doors"
+    },
+    {
+      "nombre": "Storytime en primera persona (solo al imitar un viral que lo usa)",
+      "plantilla": "Screaming and kicking my feet bc [mi crush prohibido hizo X]. BUT turns out [giro]… → remate de él",
+      "ejemplo": "Screaming and kicking my feet bc my dad's best friend, who I've been secretly crushing on for the longest time, finally asked me out. BUT turns out he only asked me out bc he needs a wife for business reasons."
+    }
+  ],
+  "largo": "Depende de la escena: el hook no siempre tiene que ser largo; a veces necesita más contexto y a veces menos. Lo habitual son 1–3 frases en dos tiempos (setup… giro), seguidas de un cuerpo corto de diálogo (unas 4–10 líneas breves) que termina en el remate. Si el hook sale demasiado largo, acórtalo conservando la historia completa. Al imitar un viral, iguala la cantidad de texto del hook modelo. En face video + Kindle SS el hook carga todo el contexto, pero sin pasarse del largo del modelo.",
+  "usar": [
+    "Starters: NO BECAUSE WDYM / NO BC WDYM, WDYM, When…, Unfortunately I LOVE when…, You're telling me (I have to read a book where)…, So you're telling me there's a book where…, When I say I want [TROPE], I mean…, HIM: / ALSO HIM: / HER: / HIS BROTHER:, CRYING because…, YOU WANT YEARNING?, YOU DON'T UNDERSTAND., Enemies to lovers? Worse. / SECOND CHANCE? WORSE. / Brother's best friend? WORSE., POV:, My most BESTEST TROPE, NO. WHEN. I. SAID. ENEMIES TO LOVERS I MEANT—, WAIT so she's…, My exact reaction when…, GUYS she literally…, Screaming and kicking my feet bc…",
+    "Identificadores con gancho: the most dang.er0us man in the city, the most ruthless mafia boss, the Italian mafia Don, ruthless Mafia Capo, her mafia husband, his arranged wife, his FAKE FIANCÉE/FAKE WIFE, his OWN BROTHER, her dad's BEST friend, her grumpy boss, his literal SOUS CHEF",
+    "Conectores de giro: '…', but, only to, and suddenly, until, so, except this man…, the SECOND…, this man…, God forbid…, And then…, But the truth?",
+    "Cierre en '???' para la incredulidad (NO BC WDYM) y '—' para cortes antes de la línea clave",
+    "Algospeak: pr3.gnant, dang.er0us, k!dn4pped, ST4.B.S, K!LL3.D, gvn, hvrt, w0vnd, c0ffin, FVNERAL, f.v.k, cr!me, kn!fe, !nsecvre, sm4.sh",
+    "CAPS en las palabras clave del trope o el giro (STABS, WEDDING DAY, OAR, BROTHER, ONE MONTH, MAXES OUT, BLACK CARD, SNAP OPEN)",
+    "Etiquetas de diálogo y de pensamiento: HER:, HIM:, HIS BROTHER:, Him in his head:, MEANWHILE HIM IN HIS HEAD:",
+    "Micro-acciones breves entre diálogos: She c0vghs. / He pulls away. / his eyes SNAP OPEN / he winces",
+    "Apodos y frases del libro que venden: Beauty, Tesoro Mio, my darling wife, “Don’t fucking touch her.”, “She’s. My. Wife.”",
+    "Detalles de identidad que pegan en TikTok: curvy, ballerina, sous chef, sick fashion designer, WAYYY OLDER, 23 years older"
+  ],
+  "evitar": [
+    "Hooks que cuentan toda la historia o queman el payoff (decir el helicóptero, el vestido de novia, la edad exacta o la respuesta final antes del diálogo)",
+    "Párrafos de transición entre el hook y el diálogo; la acotación larga tipo 'HER, after watching the waitress flirt with him for the past five minutes:'",
+    "Cuerpos con diálogos largos y narración de relleno",
+    "Wording de sinopsis o literario y traducciones literales del spanglish",
+    "Escribir en segunda persona o primera persona cuando se pidió tercera persona",
+    "Usar 'Not to be dramatic but…' cuando no encaja con la escena",
+    "Poner 'Enemies to lovers? Worse.' como hook por defecto",
+    "Mezclar funny y sad en el mismo hook o dejar una pregunta al aire que no vende nada",
+    "Storytime en primera persona tipo 'Okay, hear me out…' sin un viral modelo que lo respalde (fue rechazado por raro y feo)",
+    "Datos exactos que matan la intriga ('14 YEARS OLDER') y etiquetas genéricas ('girl')",
+    "Frases ambiguas que no dejan claro a quién se dirige él (ej.: un nombre propio que el lector no conoce sin contexto)",
+    "Palabras flojas cuando hay una con más peso ('walked away' en vez de 'ABANDONED')",
+    "Inventar hechos que no ocurren en el libro",
+    "Hooks demasiado largos para el formato, o más largos que el hook viral que se está imitando",
+    "Variaciones de un viral que quedan peor que el original"
+  ],
+  "ejemplos_aprobados": [
+    "When she's pr3.gnant with the most dang.er0us man in the city's child... and suddenly starts feeling unwell.",
+    "When she's k!dn pped by the most ruthless mafia boss but she's not afraid of him. So she fights back sma sh!ng a glass over his head.",
+    "When she feels !nsecvre because she’s nothing like the traditional bride a mafia don should want…",
+    "You’re telling me I have to read a book where the mafia boss is SO D3.SPERATE to marry her that he offers her 1 MILLION just to agree to be his wife for ONE MONTH???",
+    "NO BECAUSE WDYM she thinks she accidentally K!LL3.D her mafia husband while trying to escape him... So she shows up at his FVNERAL, crying as she says her final goodbye. She leans over his c0ffin to k!ss him one last time... and his eyes SNAP OPEN. “Hello, Beauty.”",
+    "Him: Ruthless Mafia Capo trying to convince her to become his wife: “What do I have to do to get you to wear my ring?” Also him: “A hundred thousand every month.” HER: “Is that all being the wife of a Mafia Capo is worth?” HIM: “Two hundred thousand.” HER: “Come now, Capo, you and I both know you could do better.” HIM: “A MILLION DOLLARS A MONTH.”",
+    "HIM: Ruthless Italian Mafia Don who insists she's JUST his ARRANGED WIFE. Nothing more. ALSO HIM: The SECOND his PREGNANT wife starts feeling unwell...",
+    "NO BECAUSE WDYM she ST4.B.S her new mafia husband at their wedding... and the next morning this man is in the kitchen making her MULTIPLE breakfast options because he wasn’t sure what she’d like???",
+    "When the Italian mafia boss finally gets his new wife. Only to discover she comm!ts the one cr!me even HE can't tolerate.",
+    "When she thinks that stabbing her new husband in the chest will make him stop being obsessed with her",
+    "Enemies to lovers? Worse. He lets her cry in his arms after she survives being K!DNAPPED for the second time... all while being the man who K!DNAPPED her the first time.",
+    "NO BC WDYM they’re sworn ENEMIES but the SECOND he finds out there are dangerous men after her...",
+    "NO BC WDYM the mafia boss she met while they were BOTH K!DN4.P.P.E.D basically BR!BES her into becoming his FAKE WIFE... and she agrees, but ONLY on one condition:",
+    "Unfortunately I LOVE when she's never been in a REAL relationship before. So when she becomes the mafia boss's FAKE FIANCÉE, all she asks for are the ROMANTIC GESTURES she's always missed out on.",
+    "NO BECAUSE WDYM her fake billionaire fiancé finds out his playboy brother is alone with her at her bakery... so instead of driving there like a normal person, he takes his private HELICOPTER across the city to get him away from her",
+    "NO BECAUSE WDYM her billionaire husband is so horrified he hurt her their first time together that he swears he won’t touch her again...",
+    "NO BECAUSE WDYM she walks into her grumpy boss’s office ready to confess she’s been in love with him for YEARS... only to find his new girlfriend there, who takes one look at his literal SOUS CHEF and asks if she’s an INTERN",
+    "Her BILLIONAIRE BOSS notices all of his men staring at her every morning... And decides to put an END to it.",
+    "SECOND CHANCE? WORSE. She spends one perfect night with the man she’s always loved. The next morning… He walks away to chase his dream career.",
+    "CRYING because she married a billionaire who made it CLEAR their marriage was nothing more than a BUSINESS ARRANGEMENT... But the longer they're together, the more he acts like a REAL husband, and she starts to believe she's finally making him fall in love with her. But on their WEDDING NIGHT, she wakes up to find her husband's side of the bed empty... And when she confronts him, THIS is his response:",
+    "When the curvy lawyer has spent months thinking she's a failure, only to discover her OWN HUSBAND had been sabotaging her career all along...",
+    "When she agrees to FAKE marry her dad's billionaire best friend to save her failing business, but when she suggests a PRENUP to protect HIS fortune, he refuses...",
+    "Screaming and kicking my feet bc my dad's best friend, who I've been secretly crushing on for the longest time, finally asked me out. BUT turns out he only asked me out bc he needs a wife for business reasons.",
+    "NO. WHEN. I. SAID. ENEMIES to LOVERS I MEANT— He literally walks up to the scene like SHE doesn’t want to unalive HIM. She PUTS the gvn to his head and he just grabs it, smiles at her, pushes it closer and says— “Make my day and try. I want you to.”",
+    "Your enemy finds you bleeding out in the hallway, and instead of making fun of you like you expect, he picks you up and starts frantically rambling, “don't f-kng die, don’t f-kng die” over and over again",
+    "WAIT so she’s a starving new vampire trapped in a crowded room struggling not to k-ll anyone So the vampire PRINCE (aka her enemy) sneaks into her BED so she can FEED FROM HIM and sharing blood makes them feel things ???",
+    "When she’s traveling with her captors and they're AMBUSHED, and you think maybe it’s a rescue. But then she sees HIM, fighting like a beast, and his dark eyes suddenly lock on her. She RUNS. He CHASES. And THEN. SHE. TRIPS.",
+    "WDYM she plants a b0mb in his car and bl0ws it while he’s driving, then stops to check if he’s really d€@d! But when she gets back into her own car... she feels a kn!fe at her thr0at: “You really are an amateur, love.”",
+    "sorry but I love when a fight turns into him angrily confessing his feelings after pretending he doesn’t love her bc he promised he’d let her go",
+    "When she’s in love with a mafia man but he suddenly disappears... (He was forced to leave her to keep her safe)"
+  ],
+  "ejemplos_corregidos": [
+    {
+      "antes": "NO BECAUSE WDYM his pr3.gnant wife c0vghs ONCE and the most dang.er0us man in the city is already calling for his private helicopter???",
+      "por_que_no": "El hook suelta el plot del helicóptero, que es el payoff. La persona pidió que en vez de eso el hook mostrara la reacción desmedida de él (que entra en pánico) y dejara el helicóptero para el final.",
+      "despues": "HIM: Ruthless Italian Mafia Don who insists she's JUST his ARRANGED WIFE. Nothing more. ALSO HIM: The SECOND his PREGNANT wife starts feeling unwell... [diálogo] → “Ready my helicopter. I'm taking my wife to the hospital.”"
+    },
+    {
+      "antes": "When she finally agrees to go on a DATE with her sworn enemy... only to realize being with the Italian Mafia Don means dealing with women who don’t even see her as COMPETITION. HER, after watching the waitress flirt with him for the past five minutes: She holds out her glass for some wine too. The waitress looks at her...",
+      "por_que_no": "Hay demasiado texto entre el hook y el diálogo, y el lector que estaba enganchado se pierde. El contexto tiene que ir conectado o dentro del hook, y faltaba la inseguridad de ella.",
+      "despues": "When she finally agrees to a DATE with the Mafia Don who’s way older than her... But starts feeling !nsecvre when she realizes none of the staff even seems to take her seriously as his date."
+    },
+    {
+      "antes": "HER: 22-year-old girl who agrees to be the FAKE WIFE of a ruthless Mafia Capo who's 14 YEARS OLDER than her.",
+      "por_que_no": "Decir los 14 años ya da la edad real, y la idea es la intriga de que se casa con alguien muchísimo mayor (el remate es adivinar su edad). Además, 'girl' es genérico.",
+      "despues": "HER: 22-year-old BALLERINA who agrees to be the FAKE WIFE of a ruthless Mafia Capo who's WAYYY OLDER than her."
+    },
+    {
+      "antes": "Not to be dramatic but she’s being forced to marry her biggest enemy, the Italian mafia Don... and this man hands over his CREDIT CARD to buy her an insane amount of fabric because he noticed she’d want to make her own wedding dress.",
+      "por_que_no": "El hook se pierde: tiene que dejar claro que él se dio cuenta de que a ella le encanta hacer su propia ropa y que MAXES OUT HIS card. 'Not to be dramatic' no encaja aquí, y el vestido de novia es el remate del fragmento.",
+      "despues": "NO BC WDYM the Italian mafia Don she’s being forced to marry noticed she LOVES making her own clothes... so he practically MAXES OUT his card buying her enough fabric to make WHATEVER she wants???"
+    },
+    {
+      "antes": "When she’s falling for her mafia husband... but escaping him means she has to break BOTH of their hearts.",
+      "por_que_no": "'Está horrible.' No transmite lo que la persona quería: que ella se enamoró de su marido, descubre que está embarazada y huye por miedo, haciéndolo parecer una fuga con el hermano de él.",
+      "despues": "When she’s in love with her mafia arranged husband but suddenly runs away with his BROTHER..."
+    },
+    {
+      "antes": "NO BC WDYM she escapes her mafia husband only to realize she may have accidentally K!LL3.D him in the process... so she sneaks into his FVNERAL just to see him ONE LAST TIME.",
+      "por_que_no": "Las variaciones del viral eran 'feas'. Tenían que ser tan buenas como el original de la persona: más contraste (ella pasa el libro odiándolo e intentando escapar) y la imagen de ella llorando sobre el ataúd.",
+      "despues": "You're telling me she spends most of the book hating him and trying to escape her mafia husband, only to accidentally k!ll him during one of her escapes and end up CRYING OVER HIS C0FFIN at his funeral... but when she leans in to kiss him goodbye, his eyes SNAP OPEN."
+    },
+    {
+      "antes": "Okay, hear me out... I've had the biggest crush on my dad's best friend for the longest time (he's 23 years older than me). So when he finally asked me out...",
+      "por_que_no": "El storytime en primera persona salió 'medio raro, feo'. La persona pidió volver al formato clásico.",
+      "despues": "Enemies to lovers? Worse. He's her dad's BEST friend, 23 years older than her & the man she's been secretly in love with."
+    },
+    {
+      "antes": "NO BECAUSE WDYM she wakes up in her fake husband’s bed after he didn’t touch her ALL NIGHT... and immediately assumes it’s because he doesn’t want a curvy woman in his bed",
+      "por_que_no": "Tenía que nombrar explícitamente su cuerpo (pega más en TikTok), pero esa frase quedó demasiado larga. Mejor algo corto que deje claro que él no la tocó por su cuerpo.",
+      "despues": "NO BECAUSE WDYM she wakes up in her fake husband’s bed after he didn’t touch her ALL NIGHT... and immediately assumes it’s because she’s not his body type"
+    },
+    {
+      "antes": "NO BECAUSE WDYM she spent FIVE YEARS rebuilding her life after he walked away from her...",
+      "por_que_no": "'Walked away' tiene menos peso emocional; la persona pidió 'abandoned her'.",
+      "despues": "NO BECAUSE WDYM she spent FIVE YEARS rebuilding her life after he ABANDONED her... only to finally land her DREAM JOB and discover her new boss is HIM."
+    },
+    {
+      "antes": "But he just says: “Angelina, you need to go.”",
+      "por_que_no": "Para quien no leyó el libro no queda claro a quién está echando. Hacía falta que se entendiera que echa a la otra mujer, y 'go' en vez de 'leave'.",
+      "despues": "But he looks straight at his EX instead. “No. YOU'RE the one who needs to go.”"
+    }
+  ]
+}

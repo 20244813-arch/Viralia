@@ -19,7 +19,7 @@ import {
 } from '../api';
 import PatternLibraryView from '../components/PatternLibraryView';
 
-export const LIB_STATUS: Record<LibraryStatus, [string, string]> = {
+const LIB_STATUS: Record<LibraryStatus, [string, string]> = {
   PENDIENTE: ['Pendiente', 'bg-sky-50 text-sky-800'],
   PROCESANDO: ['Generando', 'bg-indigo-100 text-indigo-800'],
   LISTO: ['Lista', 'bg-emerald-100 text-emerald-800'],

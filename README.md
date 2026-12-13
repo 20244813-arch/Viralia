@@ -181,7 +181,19 @@ Pantalla **Biblioteca**. Claude Sonnet 5.5 recibe `prompts/02_patrones.md` con l
 - **Modo simulado**: el texto sale de `fixtures/patrones/*.json` y su evidencia se ancla a videos reales de la selección (mismo tipo de hook). Si un fixture cita un `video_id` o una URL de la selección, se respeta: puedes descargar el **Prompt** de una versión, pasárselo a Claude a mano y guardar la respuesta como fixture.
 - **Modo live** (fase 10, no ejecutado): Claude Sonnet 5.5 con streaming y `fallbacks: "default"` (si el modelo rechaza por política, el servidor reintenta con el modelo de respaldo).
 
-## 8. Comprobar que todo funciona
+## 8. Guía de estilo
+
+Pantalla **Guía de estilo**. La conversación de ChatGPT donde se entrenó el estilo se sube **una sola vez**: Claude Sonnet 5.5 la estudia y extrae la guía con `prompts/06_guia_estilo.md`. Código en `server/modules/styleGuide/`.
+
+- **Entradas**: texto pegado; la exportación de ChatGPT (`conversations.json` o `chat.html`), que se lee **en el navegador** (el archivo completo no se sube: solo la conversación elegida por título); o uno o varios **PDF** de la transcripción con capturas. Varios PDF son la misma conversación: se ordenan (parte 1, parte 2…) y salen en una sola guía.
+- **PDF como documento**: Claude recibe el PDF completo (no solo el texto), así que también lee las capturas. Límites de la API: 128 MB y 600 páginas por petición, pero cada página cuesta ~1.500–3.000 tokens de texto + ~1.568 de imagen, así que se usan partes de **100 páginas y 24 MB** como máximo (caben con holgura en el contexto de 1M). Si se pasan, se dividen sin cambiar el orden, cada parte da una guía parcial y se combinan en una sola (`prompts/06b_guia_combinar.md`; si eso falla, unión en código). Máximo 100 MB por subida.
+- **Manuscrito opcional**: un libro ya subido (fase 6) se puede asociar como contexto (`{manuscrito_opcional}`), para que Claude entienda a qué escenas y personajes se refiere la conversación.
+- **Una sola guía**, sin versiones ni edición. La pantalla la muestra por secciones con su origen (archivos, páginas, manuscrito, fecha). Subir otra conversación la **reemplaza** cuando termina bien; si falla, la anterior sigue en uso y se muestra el error. La base impide dos guías en uso (índice único parcial). Se estudia una conversación a la vez: mientras una está en curso, otra subida se rechaza con un aviso.
+- **`getActiveStyleGuide()`** (`server/modules/styleGuide/service.ts`): la guía en uso y su texto listo para `{guia_estilo}` en las fases 6, 7 y 8.
+- **La conversación no se guarda**: se procesa en memoria (no pasa por la cola ni por disco) y se descarta al terminar. Si el servidor se reinicia a mitad, esa subida queda en error y hay que volver a subirla.
+- **Modo simulado**: la guía sale de `fixtures/guia/` (una guía real). **Modo live** (fase 10, no ejecutado): Claude Sonnet 5.5 con streaming y `fallbacks: "default"`.
+
+## 9. Comprobar que todo funciona
 
 - `GET /healthz` → `{"ok":true,"db":"ok","aiMode":"mock"}`
 - `npm test` corre las pruebas (incluye el mapeo de Airtable contra el esquema real de la base).

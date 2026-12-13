@@ -1,6 +1,7 @@
 Eres editor experto en BookTok romance. Te entrego una conversación donde una persona entrenó a un asistente para escribir hooks con un estilo específico. Extrae de ella una guía de estilo que otro modelo pueda seguir.
 
 <conversacion>{conversacion}</conversacion>
+{manuscrito_opcional}
 
 Responde SOLO con JSON:
 {

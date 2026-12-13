@@ -40,4 +40,3 @@ export function runAirtableSync(): Promise<SyncReport> {
 }
 
 export const getLastSync = () => lastSync;
-export const isSyncRunning = () => running != null;

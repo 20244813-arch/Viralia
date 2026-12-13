@@ -24,6 +24,15 @@ import {
   regenerateLibrary,
 } from './modules/patterns/service.js';
 import { filterOptions, MAX_VIDEOS_LIMIT, MIN_VIDEOS, ReferenceFilters } from './modules/patterns/selection.js';
+import {
+  createStyleGuide,
+  getStyleGuide,
+  getStyleGuideState,
+  MAX_UPLOAD_MB,
+  recoverInterruptedStyleGuides,
+  styleGuideOptions,
+  StyleGuideRequestError,
+} from './modules/styleGuide/service.js';
 import { z } from 'zod';
 import type { MeResponse } from '../shared/api.js';
 
@@ -34,8 +43,15 @@ const webDist = [path.resolve(here, '../web/dist'), path.resolve(here, '../../we
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Railway está detrás de un proxy
-app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
+// Cuerpo JSON: 2 MB en general; la subida de la guía de estilo (PDF en base64) admite más,
+// pero solo con sesión iniciada (sin sesión, una subida enorme no se llega a leer)
+const STYLE_GUIDE_UPLOAD = '/api/style-guides';
+const bigJson = express.json({ limit: `${Math.ceil(MAX_UPLOAD_MB * 1.4)}mb` });
+const smallJson = express.json({ limit: '2mb' });
+app.use((req, res, next) =>
+  (req.method === 'POST' && req.path === STYLE_GUIDE_UPLOAD && isAuthenticated(req) ? bigJson : smallJson)(req, res, next),
+);
 
 // Salud: Railway la usa para saber si el servicio arrancó. También despierta a Neon.
 app.get('/healthz', async (_req, res) => {
@@ -165,6 +181,26 @@ app.get('/api/patterns/:id/prompt', async (req, res) => {
   res.type('text/markdown; charset=utf-8').attachment(`prompt-patrones-${req.params.id}.md`).send(prompt);
 });
 
+// Guía de estilo: una sola; la conversación se procesa en memoria y no se guarda
+app.get('/api/style-guides/options', async (_req, res) => {
+  res.json(await styleGuideOptions());
+});
+app.get('/api/style-guides', async (_req, res) => {
+  res.json(await getStyleGuideState());
+});
+app.post(STYLE_GUIDE_UPLOAD, async (req, res) => {
+  const { guide } = await createStyleGuide(req.body ?? {});
+  res.status(202).json(guide);
+});
+app.get('/api/style-guides/:id', async (req, res) => {
+  const guide = await getStyleGuide(req.params.id);
+  if (!guide) {
+    res.status(404).json({ error: 'No existe' });
+    return;
+  }
+  res.json(guide);
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
@@ -179,8 +215,16 @@ if (webDist) {
 
 // Errores: mensaje genérico al cliente, detalle (sin secretos) en el log
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof PatternRequestError) {
+  if (err instanceof PatternRequestError || err instanceof StyleGuideRequestError) {
     res.status(400).json({ error: err.message });
+    return;
+  }
+  if ((err as { type?: string } | null)?.type === 'entity.too.large') {
+    if (!isAuthenticated(_req)) {
+      res.status(401).json({ error: 'Inicia sesión' });
+      return;
+    }
+    res.status(413).json({ error: `El archivo es demasiado grande (máximo ${MAX_UPLOAD_MB} MB de PDF por subida).` });
     return;
   }
   console.error('[http] error:', err instanceof Error ? err.message : err);
@@ -192,6 +236,7 @@ async function main() {
   await connectWithRetry();
   await recoverInterruptedAnalyses();
   await recoverInterruptedLibraries();
+  await recoverInterruptedStyleGuides();
   await startWorker();
   app.listen(env.PORT, () => {
     console.log(`Servidor en http://localhost:${env.PORT}`);
