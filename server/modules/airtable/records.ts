@@ -174,6 +174,8 @@ export interface FinalHookData {
   proof: { cuenta: string; views: number | null; url: string; fuente: SourceKind } | null;
   formatoSugerido: string | null;
   puntajeGemini: number | null;
+  /** Cuerpo (microescena después del hook); campo opcional en Airtable */
+  cuerpo?: string | null;
 }
 
 /** "@cuenta · 12,345 views" */
@@ -183,18 +185,23 @@ export function formatProofAccount(cuenta: string, views: number | null): string
 }
 
 /**
- * Arma los campos de la fila para la tabla de hooks. Omite los datos sin campo mapeado
- * y los valores vacíos. En modo simulado no se escribe el puntaje de Gemini.
+ * Arma los campos de la fila para la tabla de hooks. Omite los datos sin campo mapeado.
+ * Los valores vacíos se omiten al crear; con clearEmpty (al actualizar) van como null para vaciar el campo.
+ * En modo simulado no se escribe el puntaje de Gemini (sería un puntaje inventado).
  */
 export function buildHookFields(
   mapping: AirtableMapping['hooks'],
   data: FinalHookData,
-  opts: { mock: boolean },
-): Record<string, string | number> {
+  opts: { mock: boolean; clearEmpty?: boolean },
+): Record<string, string | number | null> {
   const w = mapping.escritura;
-  const out: Record<string, string | number> = {};
+  const out: Record<string, string | number | null> = {};
   const put = (field: string | null, value: string | number | null | undefined) => {
-    if (!isMapped(field) || value == null || value === '') return;
+    if (!isMapped(field)) return;
+    if (value == null || value === '') {
+      if (opts.clearEmpty) out[field] = null;
+      return;
+    }
     out[field] = value;
   };
 
@@ -206,11 +213,44 @@ export function buildHookFields(
   put(w.frasePantalla, data.frasePantalla);
   put(w.why, data.why);
   put(w.formatoSugerido, data.formatoSugerido);
-  if (data.proof) {
-    put(w.proofLink, data.proof.url);
-    put(w.proofCuentaViews, formatProofAccount(data.proof.cuenta, data.proof.views));
-    put(w.fuente, mapping.valoresFuente[data.proof.fuente]);
-  }
-  if (!opts.mock) put(w.puntajeGemini, data.puntajeGemini);
+  put(w.proofLink, data.proof?.url);
+  put(w.proofCuentaViews, data.proof ? formatProofAccount(data.proof.cuenta, data.proof.views) : null);
+  put(w.fuente, data.proof ? mapping.valoresFuente[data.proof.fuente] : null);
+  put(w.puntajeGemini, opts.mock ? null : data.puntajeGemini);
+  put(w.cuerpo, data.cuerpo);
   return out;
 }
+
+/**
+ * Deja solo los campos que existen en la tabla (y no son calculados). Los demás se devuelven en "skipped"
+ * para avisar: p. ej. "Body" si la tabla aún no tiene ese campo. Sin esquema (null) no filtra.
+ */
+export function fitToTable<T>(
+  fields: Record<string, T>,
+  table: { fields: { name: string; type: string }[] } | null,
+): { fields: Record<string, T>; skipped: string[] } {
+  if (!table) return { fields, skipped: [] };
+  const writable = new Set(table.fields.filter((f) => !READ_ONLY_FIELD_TYPES.has(f.type)).map((f) => f.name));
+  const kept: Record<string, T> = {};
+  const skipped: string[] = [];
+  for (const [name, value] of Object.entries(fields)) {
+    if (writable.has(name)) kept[name] = value;
+    else skipped.push(name);
+  }
+  return { fields: kept, skipped };
+}
+
+/** Tipos de campo que Airtable calcula solo (no se pueden escribir). */
+export const READ_ONLY_FIELD_TYPES = new Set([
+  'formula',
+  'rollup',
+  'multipleLookupValues',
+  'count',
+  'autoNumber',
+  'createdTime',
+  'lastModifiedTime',
+  'createdBy',
+  'lastModifiedBy',
+  'button',
+  'aiText',
+]);

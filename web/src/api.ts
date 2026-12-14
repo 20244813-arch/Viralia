@@ -20,6 +20,16 @@ import type {
   StyleGuideSummary,
 } from '../../shared/styleGuide';
 
+import type {
+  AnalysisDetail,
+  AnalysisSummary,
+  BookSummary,
+  CreateBookAnalysisRequest,
+  NewAnalysisOptions,
+  UploadBookRequest,
+} from '../../shared/books';
+import type { ChatRequest, HookWorkspace, MarkFinalRequest } from '../../shared/improve';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -94,3 +104,24 @@ export const getStyleGuideOptions = () => api<StyleGuideOptions>('/api/style-gui
 export const getStyleGuideState = () => api<StyleGuideState>('/api/style-guides');
 export const createStyleGuide = (req: CreateStyleGuideRequest) =>
   api<StyleGuideSummary>('/api/style-guides', { method: 'POST', body: JSON.stringify(req) });
+
+// Libros y análisis de libro
+export const listBooks = () => api<BookSummary[]>('/api/books');
+export const uploadBook = (req: UploadBookRequest) =>
+  api<BookSummary>('/api/books', { method: 'POST', body: JSON.stringify(req) });
+export const getAnalysisOptions = () => api<NewAnalysisOptions>('/api/book-analyses/options');
+export const listAnalyses = () => api<AnalysisSummary[]>('/api/book-analyses');
+export const createAnalysis = (req: CreateBookAnalysisRequest) =>
+  api<AnalysisSummary>('/api/book-analyses', { method: 'POST', body: JSON.stringify(req) });
+export const getAnalysis = (id: string) => api<AnalysisDetail>(`/api/book-analyses/${encodeURIComponent(id)}`);
+
+// Chat de mejora, versiones y FINAL → Airtable
+const hookPath = (id: string) => `/api/hooks/${encodeURIComponent(id)}`;
+const versionPath = (id: string) => `/api/hook-versions/${encodeURIComponent(id)}`;
+export const getHookWorkspace = (hookId: string) => api<HookWorkspace>(`${hookPath(hookId)}/workspace`);
+export const sendHookChat = (hookId: string, req: ChatRequest) =>
+  api<HookWorkspace>(`${hookPath(hookId)}/chat`, { method: 'POST', body: JSON.stringify(req) });
+export const retryHookAirtable = (hookId: string) => api<HookWorkspace>(`${hookPath(hookId)}/airtable/retry`, { method: 'POST' });
+export const markVersionFinal = (versionId: string, req: MarkFinalRequest = {}) =>
+  api<HookWorkspace>(`${versionPath(versionId)}/final`, { method: 'POST', body: JSON.stringify(req) });
+export const reviewHookVersion = (versionId: string) => api<HookWorkspace>(`${versionPath(versionId)}/review`, { method: 'POST' });

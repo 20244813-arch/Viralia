@@ -33,6 +33,18 @@ import {
   styleGuideOptions,
   StyleGuideRequestError,
 } from './modules/styleGuide/service.js';
+import {
+  BookRequestError,
+  createAnalysis,
+  getAnalysis,
+  listAnalyses,
+  listBooks,
+  MAX_MANUSCRIPT_MB,
+  newAnalysisOptions,
+  recoverInterruptedBookAnalyses,
+  uploadBook,
+} from './modules/books/service.js';
+import { getWorkspace, ImproveRequestError, markFinal, retryAirtable, reviewVersion, sendChat } from './modules/improve/service.js';
 import { z } from 'zod';
 import type { MeResponse } from '../shared/api.js';
 
@@ -44,13 +56,15 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Railway está detrás de un proxy
 app.use(cookieParser());
-// Cuerpo JSON: 2 MB en general; la subida de la guía de estilo (PDF en base64) admite más,
-// pero solo con sesión iniciada (sin sesión, una subida enorme no se llega a leer)
+// Cuerpo JSON: 2 MB en general; las subidas de archivos en base64 (conversación de la guía de estilo y manuscrito)
+// admiten más, pero solo con sesión iniciada (sin sesión, una subida enorme no se llega a leer)
 const STYLE_GUIDE_UPLOAD = '/api/style-guides';
-const bigJson = express.json({ limit: `${Math.ceil(MAX_UPLOAD_MB * 1.4)}mb` });
+const BOOK_UPLOAD = '/api/books';
+const UPLOADS = new Set([STYLE_GUIDE_UPLOAD, BOOK_UPLOAD]);
+const bigJson = express.json({ limit: `${Math.ceil(Math.max(MAX_UPLOAD_MB, MAX_MANUSCRIPT_MB) * 1.4)}mb` });
 const smallJson = express.json({ limit: '2mb' });
 app.use((req, res, next) =>
-  (req.method === 'POST' && req.path === STYLE_GUIDE_UPLOAD && isAuthenticated(req) ? bigJson : smallJson)(req, res, next),
+  (req.method === 'POST' && UPLOADS.has(req.path) && isAuthenticated(req) ? bigJson : smallJson)(req, res, next),
 );
 
 // Salud: Railway la usa para saber si el servicio arrancó. También despierta a Neon.
@@ -201,6 +215,48 @@ app.get('/api/style-guides/:id', async (req, res) => {
   res.json(guide);
 });
 
+// Libros y análisis de libro (cola "book_analysis")
+app.get('/api/books', async (_req, res) => {
+  res.json(await listBooks());
+});
+app.post(BOOK_UPLOAD, async (req, res) => {
+  res.status(201).json(await uploadBook(req.body ?? {}));
+});
+app.get('/api/book-analyses/options', async (_req, res) => {
+  res.json(await newAnalysisOptions());
+});
+app.get('/api/book-analyses', async (_req, res) => {
+  res.json(await listAnalyses());
+});
+app.post('/api/book-analyses', async (req, res) => {
+  res.status(201).json(await createAnalysis(req.body ?? {}));
+});
+app.get('/api/book-analyses/:id', async (req, res) => {
+  const a = await getAnalysis(req.params.id);
+  if (!a) {
+    res.status(404).json({ error: 'No existe' });
+    return;
+  }
+  res.json(a);
+});
+
+// Chat de mejora, versiones, FINAL → Airtable ("Hooks virales") y revisión de una versión
+app.get('/api/hooks/:id/workspace', async (req, res) => {
+  res.json(await getWorkspace(req.params.id));
+});
+app.post('/api/hooks/:id/chat', async (req, res) => {
+  res.json(await sendChat(req.params.id, req.body ?? {}));
+});
+app.post('/api/hooks/:id/airtable/retry', async (req, res) => {
+  res.json(await retryAirtable(req.params.id));
+});
+app.post('/api/hook-versions/:id/final', async (req, res) => {
+  res.json(await markFinal(req.params.id, req.body ?? {}));
+});
+app.post('/api/hook-versions/:id/review', async (req, res) => {
+  res.json(await reviewVersion(req.params.id));
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
@@ -215,7 +271,11 @@ if (webDist) {
 
 // Errores: mensaje genérico al cliente, detalle (sin secretos) en el log
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof PatternRequestError || err instanceof StyleGuideRequestError) {
+  if (err instanceof ImproveRequestError) {
+    res.status(err.status).json({ error: err.message });
+    return;
+  }
+  if (err instanceof PatternRequestError || err instanceof StyleGuideRequestError || err instanceof BookRequestError) {
     res.status(400).json({ error: err.message });
     return;
   }
@@ -224,7 +284,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
       res.status(401).json({ error: 'Inicia sesión' });
       return;
     }
-    res.status(413).json({ error: `El archivo es demasiado grande (máximo ${MAX_UPLOAD_MB} MB de PDF por subida).` });
+    const max = _req.path === BOOK_UPLOAD ? MAX_MANUSCRIPT_MB : MAX_UPLOAD_MB;
+    res.status(413).json({ error: `El archivo es demasiado grande (máximo ${max} MB por subida).` });
     return;
   }
   console.error('[http] error:', err instanceof Error ? err.message : err);
@@ -237,6 +298,7 @@ async function main() {
   await recoverInterruptedAnalyses();
   await recoverInterruptedLibraries();
   await recoverInterruptedStyleGuides();
+  await recoverInterruptedBookAnalyses();
   await startWorker();
   app.listen(env.PORT, () => {
     console.log(`Servidor en http://localhost:${env.PORT}`);

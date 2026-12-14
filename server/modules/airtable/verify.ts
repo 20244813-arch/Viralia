@@ -1,6 +1,7 @@
 import type { AirtableCapabilities, AirtableCheckReport, CheckItem, MappingProblem } from '../../../shared/airtable.js';
 import type { AirtableField, AirtableTable } from './client.js';
 import { isMapped, type AirtableMapping, type SourceMapping } from './mapping.js';
+import { READ_ONLY_FIELD_TYPES as READ_ONLY_TYPES } from './records.js';
 
 // Compara el mapeo configurado con el esquema real de la base de Airtable.
 // Función pura: no llama a la red, así se puede probar con un esquema guardado.
@@ -13,20 +14,6 @@ export interface VerifySettings {
   hooksTable: string | undefined;
 }
 
-/** Tipos de campo que Airtable calcula solo: no se pueden escribir. */
-const READ_ONLY_TYPES = new Set([
-  'formula',
-  'rollup',
-  'multipleLookupValues',
-  'count',
-  'autoNumber',
-  'createdTime',
-  'lastModifiedTime',
-  'createdBy',
-  'lastModifiedBy',
-  'button',
-  'aiText',
-]);
 
 const SELECT_TYPES = new Set(['singleSelect', 'multipleSelects']);
 /** Calculados: su tipo real depende de la fórmula o del campo de origen */

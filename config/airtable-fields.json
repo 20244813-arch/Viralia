@@ -64,7 +64,7 @@
   },
 
   "hooks": {
-    "_ayuda": "Tabla de hooks (AIRTABLE_HOOKS_TABLE = \"Hooks virales\"). Se escribe una fila al marcar un hook como FINAL. 'Created' es automático y no se escribe.",
+    "_ayuda": "Tabla de hooks (AIRTABLE_HOOKS_TABLE = \"Hooks virales\"). Se escribe una fila al marcar un hook como FINAL. 'Created' es automático y no se escribe. 'Body' (cuerpo) es opcional: si el campo no existe en la tabla, no se escribe y el resto del registro se envía igual.",
     "escritura": {
       "hookFinal": "Hook final",
       "libro": "Book",
@@ -77,7 +77,8 @@
       "proofCuentaViews": "Proof account + views",
       "fuente": "Source",
       "formatoSugerido": "Formato sugerido",
-      "puntajeGemini": "Puntaje Gemini"
+      "puntajeGemini": "Puntaje Gemini",
+      "cuerpo": "Body"
     },
     "valoresFuente": {
       "PROPIA": "Own",

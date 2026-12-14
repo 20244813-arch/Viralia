@@ -54,6 +54,8 @@ const HookWriteFields = z.object({
   fuente: FieldName,
   formatoSugerido: FieldName,
   puntajeGemini: FieldName,
+  /** Opcional: si el campo no existe en Airtable, no se escribe (y "Verificar Airtable" lo avisa) */
+  cuerpo: FieldName.default(null),
 });
 
 export const AirtableMappingSchema = z.object({

@@ -17,3 +17,4 @@ Responde SOLO con JSON:
   "potencial_preliminar": 1
 }]}
 Reglas: copia el texto exactamente como aparece; nunca inventes ni corrijas el texto del libro; potencial_preliminar de 1 a 10.
+Las marcas [p. N] indican dónde empieza cada página: úsalas para pagina_inicio y pagina_fin, pero no las copies dentro del texto. es_spoiler_final = true si el pasaje revela cómo termina el libro.

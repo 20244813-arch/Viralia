@@ -8,6 +8,8 @@ import Placeholder from './pages/Placeholder';
 import Virales from './pages/Virales';
 import Biblioteca from './pages/Biblioteca';
 import GuiaEstilo from './pages/GuiaEstilo';
+import NuevoAnalisis from './pages/NuevoAnalisis';
+import Resultados from './pages/Resultados';
 import { AirtableStatusProvider } from './airtableStatus';
 
 export default function App() {
@@ -38,8 +40,9 @@ export default function App() {
           <Route path="/virales" element={<Virales />} />
           <Route path="/biblioteca" element={<Biblioteca />} />
           <Route path="/guia" element={<GuiaEstilo />} />
-          <Route path="/nuevo" element={<Placeholder title="Nuevo análisis" phase={6} />} />
-          <Route path="/libros" element={<Placeholder title="Resultados del libro" phase={6} />} />
+          <Route path="/nuevo" element={<NuevoAnalisis />} />
+          <Route path="/libros" element={<Resultados />} />
+          <Route path="/libros/:id" element={<Resultados />} />
           <Route path="/costos" element={<Placeholder title="Costos" phase={9} />} />
           <Route path="*" element={<Navigate to="/virales" replace />} />
         </Routes>

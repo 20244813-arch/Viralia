@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   /// Neon: conexión directa (sin -pooler) para las migraciones. En local, la misma que DATABASE_URL
   directUrl = env("DIRECT_URL")
@@ -119,27 +119,27 @@ model VideoAnalysis {
 /// Una sola guía en uso (isActive; índice único parcial en la migración). Subir otra conversación crea una fila
 /// nueva que, al quedar lista, reemplaza a la anterior. Las filas no activas son subidas en curso o fallidas.
 model StyleGuide {
-  id           String    @id @default(cuid())
+  id          String    @id @default(cuid())
   /// Título de la conversación elegida (exportación) o el que se escribió
-  sourceTitle  String?
+  sourceTitle String?
   /// texto | json | html | pdf
-  sourceKind   String    @default("texto")
+  sourceKind  String    @default("texto")
   /// Nombres de los archivos fuente, en el orden usado (los archivos no se guardan)
-  sourceFiles  String[]
+  sourceFiles String[]
   /// Manuscrito asociado como contexto (opcional)
-  bookId       String?
-  book         Book?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
-  status       JobStatus @default(LISTO)
-  method       String?
-  model        String?
+  bookId      String?
+  book        Book?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  status      JobStatus @default(LISTO)
+  method      String?
+  model       String?
   /// Partes en que se dividió la conversación (PDF grandes o texto muy largo)
-  parts        Int       @default(1)
-  pages        Int?
-  data         Json?
-  error        String?
-  isActive     Boolean   @default(false)
-  createdAt    DateTime  @default(now())
-  finishedAt   DateTime?
+  parts       Int       @default(1)
+  pages       Int?
+  data        Json?
+  error       String?
+  isActive    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
 }
 
 // ---------- Módulos 3, 4 y 5: libro, biblioteca, pasajes, hooks, revisión ----------
@@ -150,9 +150,12 @@ model Book {
   author         String?
   /// El archivo se descarta; solo queda el texto extraído
   manuscriptText String
-  /// Capítulos y páginas con sus posiciones en manuscriptText
+  /// Capítulos y páginas con sus posiciones en manuscriptText (en Word las páginas son estimadas)
   structure      Json
+  /// pdf | docx | doc
   sourceFormat   String
+  /// Nombre del archivo subido (el archivo no se guarda)
+  fileName       String?
   analyses       BookAnalysis[]
   styleGuides    StyleGuide[]
   createdAt      DateTime       @default(now())
@@ -162,14 +165,26 @@ model BookAnalysis {
   id           String           @id @default(cuid())
   bookId       String
   book         Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  /// Fuentes, filtros, n° de pasajes/hooks/variaciones, idioma, spoilers
+  /// Biblioteca, n° de pasajes y variaciones, idioma, spoilers (shared/books.ts BookAnalysisParams)
   params       Json
   status       JobStatus        @default(PENDIENTE)
-  /// sync | videos | patrones | pasada1 | pasada2 | validacion | supervision
+  /// extraccion | biblioteca | pasada1 | pasada2 | validacion (luego: supervision)
   phase        String?
   progress     Json?
+  /// Biblioteca usada para los hooks: una existente o la generada para este análisis
+  libraryId    String?
+  library      PatternLibrary?  @relation("AnalysisLibrary", fields: [libraryId], references: [id], onDelete: SetNull)
+  /// Guía de estilo en uso al generar (null si no había)
   styleGuideId String?
+  /// mock_fixtures | claude
+  method       String?
+  /// Resumen de la validación (shared/books.ts AnalysisChecks)
+  checks       Json?
+  /// Revisión de Gemini: estado, comentario general, revisiones ignoradas (shared/review.ts AnalysisReview)
+  review       Json?
   error        String?
+  attempts     Int              @default(0)
+  /// Bibliotecas generadas para este análisis
   libraries    PatternLibrary[]
   candidates   Candidate[]
   passages     Passage[]
@@ -180,12 +195,14 @@ model BookAnalysis {
 /// Biblioteca de patrones (prompts/02_patrones.md). Cada generación es una versión nueva; nunca se sobrescribe.
 /// analysisId null = biblioteca generada desde la pantalla "Biblioteca" (sin libro).
 model PatternLibrary {
-  id         String        @id @default(cuid())
+  id         String         @id @default(cuid())
   analysisId String?
-  analysis   BookAnalysis? @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  analysis   BookAnalysis?  @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  /// Análisis de libro que usaron esta versión
+  usedBy     BookAnalysis[] @relation("AnalysisLibrary")
   /// Correlativo dentro del mismo análisis de libro (o entre las bibliotecas sin libro)
   version    Int
-  status     JobStatus     @default(PENDIENTE)
+  status     JobStatus      @default(PENDIENTE)
   /// Fuentes y filtros de videos usados (para regenerar con los mismos)
   filters    Json
   /// Videos enviados al modelo (solo análisis LISTO)
@@ -197,8 +214,8 @@ model PatternLibrary {
   /// Resultado de la validación de evidencia: correcciones y descartes
   checks     Json?
   error      String?
-  attempts   Int           @default(0)
-  createdAt  DateTime      @default(now())
+  attempts   Int            @default(0)
+  createdAt  DateTime       @default(now())
   finishedAt DateTime?
 
   @@unique([analysisId, version])
@@ -226,32 +243,48 @@ model Passage {
   pages               String?
   fullText            String
   screenQuote         String
+  /// Texto en pantalla después del hook (microescena con los diálogos del libro)
+  body                String       @default("")
   sceneSummary        String
   tropes              String[]
   risk                String
+  finalSpoiler        Boolean      @default(false)
   fullTextVerified    Boolean      @default(false)
   screenQuoteVerified Boolean      @default(false)
+  bodyVerified        Boolean      @default(false)
+  /// Detalle de la validación (shared/books.ts PassageChecks)
+  checks              Json?
   hooks               Hook[]
 
   @@index([analysisId, rank])
 }
 
 model Hook {
-  id              String          @id @default(cuid())
-  passageId       String
-  passage         Passage         @relation(fields: [passageId], references: [id], onDelete: Cascade)
-  /// "H1", "H2"...
-  hookKey         String
-  angle           String
-  hookType        String
-  why             String
-  proof           Json
-  proofVerified   Boolean         @default(false)
-  suggestedFormat String
-  variations      HookVariation[]
-  versions        HookVersion[]
-  reviews         Review[]
-  messages        ChatMessage[]
+  id               String          @id @default(cuid())
+  passageId        String
+  passage          Passage         @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  /// "H1"
+  hookKey          String
+  /// Texto principal del hook (las variaciones van en HookVariation)
+  text             String          @default("")
+  angle            String
+  hookType         String
+  why              String
+  proof            Json
+  proofVerified    Boolean         @default(false)
+  suggestedFormat  String
+  variations       HookVariation[]
+  versions         HookVersion[]
+  reviews          Review[]
+  messages         ChatMessage[]
+  /// Registro en "Hooks virales" (AIRTABLE_HOOKS_TABLE): se crea al marcar el primer FINAL y se actualiza después
+  airtableRecordId String?
+  /// enviado | pendiente | error (null = el pasaje aún no tiene versión FINAL)
+  airtableStatus   String?
+  airtableError    String?
+  airtableSentAt   DateTime?
+  /// Campos mapeados que no se escribieron porque no existen en la tabla (p. ej. "Body")
+  airtableSkipped  String[]        @default([])
 }
 
 model HookVariation {
@@ -264,49 +297,71 @@ model HookVariation {
   @@unique([hookId, position])
 }
 
-/// Revisión de Gemini sobre el hook o sobre una versión del chat
+/// Revisión de Gemini sobre el hook (versionId null, fase 7) o sobre una versión (botón "Pedir revisión a Gemini"). Su puntaje va al campo "Puntaje Gemini" de Airtable
+/// cuando el hook se marca como final (fase 8).
 model Review {
-  id            String   @id @default(cuid())
+  id            String       @id @default(cuid())
   hookId        String
-  hook          Hook     @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  hook          Hook         @relation(fields: [hookId], references: [id], onDelete: Cascade)
   versionId     String?
+  version       HookVersion? @relation(fields: [versionId], references: [id], onDelete: Cascade)
   score         Int
   proofValid    Boolean
   faithful      Boolean
   followsGuide  Boolean
   notes         String
+  /// mejor_variacion tal como la dio Gemini ("v2", "hook")
   bestVariation String?
-  createdAt     DateTime @default(now())
+  /// La opción que corresponde: 0 = hook principal, N = variación N (null si no existe)
+  bestOption    Int?
+  createdAt     DateTime     @default(now())
 
   @@index([hookId])
 }
 
 // ---------- Módulo 7: chat de mejora y hooks finales ----------
 
+/// Historial de versiones de un hook: el original y sus variaciones (GENERADO, position 0..N) y las que propone
+/// el chat de mejora (CHAT). Una sola FINAL por hook (= por pasaje; índice único parcial en la migración).
 model HookVersion {
-  id               String        @id @default(cuid())
-  hookId           String
-  hook             Hook          @relation(fields: [hookId], references: [id], onDelete: Cascade)
-  text             String
-  note             String?
-  origin           VersionOrigin
-  isFinal          Boolean       @default(false)
-  airtableRecordId String?
-  sentAt           DateTime?
-  createdAt        DateTime      @default(now())
+  id        String        @id @default(cuid())
+  hookId    String
+  hook      Hook          @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  origin    VersionOrigin
+  /// GENERADO: 0 = hook principal, N = variación N. null en las del chat
+  position  Int?
+  text      String
+  /// Cuerpo propio de esta versión; null = el cuerpo del pasaje
+  body      String?
+  /// "que_cambio" del chat
+  note      String?
+  /// Respuesta del chat que la propuso
+  messageId String?
+  message   ChatMessage?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  isFinal   Boolean       @default(false)
+  finalAt   DateTime?
+  reviews   Review[]
+  createdAt DateTime      @default(now())
 
+  @@unique([hookId, position])
   @@index([hookId])
 }
 
+/// Chat de mejora de un hook. Se guarda todo el historial.
 model ChatMessage {
-  id        String   @id @default(cuid())
+  id        String        @id @default(cuid())
   hookId    String
-  hook      Hook     @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  hook      Hook          @relation(fields: [hookId], references: [id], onDelete: Cascade)
   /// user | assistant
   role      String
+  /// user: lo que pidió · assistant: el "mensaje" de la respuesta
   content   String
-  proposals Json?
-  createdAt DateTime @default(now())
+  /// Versión sobre la que se trabajaba al enviar el mensaje
+  basedOnId String?
+  /// Respuesta cruda del modelo (assistant), para reenviarla como historial en los turnos siguientes
+  raw       String?
+  versions  HookVersion[]
+  createdAt DateTime      @default(now())
 
   @@index([hookId, createdAt])
 }

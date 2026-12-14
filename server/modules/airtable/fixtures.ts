@@ -68,6 +68,8 @@ export const realSchema = (): AirtableTable[] => [
       f('Formato sugerido', 'multilineText'),
       f('Puntaje Gemini', 'number'),
       f('Created', 'createdTime'),
+      // Agregado en la base el 2026-12-14 (fase 8)
+      f('Body', 'multilineText'),
     ],
   },
 ];

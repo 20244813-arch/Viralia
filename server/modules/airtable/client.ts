@@ -82,20 +82,34 @@ export class AirtableClient {
     return body.tables;
   }
 
-  /** Actualiza campos de un registro (PATCH). Requiere el permiso data.records:write. */
-  async updateRecord(table: string, recordId: string, fields: Record<string, unknown>): Promise<void> {
-    const res = await this.fetchFn(
-      `${API}/${encodeURIComponent(this.baseId)}/${encodeURIComponent(table)}/${encodeURIComponent(recordId)}`,
-      {
-        method: 'PATCH',
+  /** POST o PATCH de un registro, con reintentos ante 429 o 5xx. Requiere el permiso data.records:write. */
+  private async write(method: 'POST' | 'PATCH', table: string, recordId: string | null, fields: Record<string, unknown>) {
+    const url = `${API}/${encodeURIComponent(this.baseId)}/${encodeURIComponent(table)}${recordId ? `/${encodeURIComponent(recordId)}` : ''}`;
+    let delay = this.retryDelayMs;
+    for (let attempt = 1; ; attempt++) {
+      const res = await this.fetchFn(url, {
+        method,
         headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields, typecast: true }),
-      },
-    );
-    if (!res.ok) {
-      const msg = res.status === 403 ? 'al token le falta el permiso data.records:write' : await describeError(res, 'records');
-      throw new AirtableError(res.status, `No se pudo escribir en Airtable: ${msg}`);
+      });
+      if (res.ok) return (await res.json()) as AirtableRecord;
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+        await sleep(delay);
+        delay *= 2;
+        continue;
+      }
+      throw new AirtableError(res.status, `No se pudo escribir en Airtable: ${await describeError(res, 'write')}`);
     }
+  }
+
+  /** Actualiza campos de un registro (PATCH). Requiere el permiso data.records:write. */
+  async updateRecord(table: string, recordId: string, fields: Record<string, unknown>): Promise<void> {
+    await this.write('PATCH', table, recordId, fields);
+  }
+
+  /** Crea un registro y devuelve su id. Requiere el permiso data.records:write. */
+  async createRecord(table: string, fields: Record<string, unknown>): Promise<string> {
+    return (await this.write('POST', table, null, fields)).id;
   }
 
   /**
@@ -123,7 +137,7 @@ export class AirtableClient {
   }
 }
 
-async function describeError(res: Response, kind: 'schema' | 'records'): Promise<string> {
+async function describeError(res: Response, kind: 'schema' | 'records' | 'write'): Promise<string> {
   let detail = '';
   try {
     const body = (await res.json()) as { error?: { type?: string; message?: string } | string };
@@ -135,14 +149,17 @@ async function describeError(res: Response, kind: 'schema' | 'records'): Promise
     case 401:
       return 'Token de Airtable inválido o vencido (revisa AIRTABLE_TOKEN).';
     case 403:
+      if (kind === 'write') return 'al token le falta el permiso data.records:write o no tiene acceso a esta base.';
       return kind === 'schema'
         ? 'El token de Airtable no tiene acceso a esta base o le falta el permiso schema.bases:read.'
         : 'El token de Airtable no tiene acceso a esta base o le falta el permiso data.records:read.';
     case 404:
+      if (kind === 'write') return `no se encontró la tabla o el registro${detail ? ` (${detail})` : ''}.`;
       return kind === 'schema'
         ? 'No se encontró la base de Airtable (revisa AIRTABLE_BASE_ID).'
         : `No se encontró la tabla o la vista en Airtable${detail ? ` (${detail})` : ''}.`;
     case 422:
+      if (kind === 'write') return `Airtable rechazó los datos${detail ? `: ${detail}` : ''}.`;
       return `Airtable rechazó la consulta${detail ? `: ${detail}` : ''} (¿la vista existe en esa tabla?).`;
     default:
       return `Airtable respondió ${res.status}${detail ? `: ${detail}` : ''}`;

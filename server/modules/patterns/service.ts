@@ -54,8 +54,9 @@ export async function previewSelection(raw: unknown): Promise<SelectionPreview> 
 /**
  * Crea una versión nueva y la encola. analysisId: el análisis de libro (fase 6); null = biblioteca sin libro.
  * La versión es correlativa dentro del mismo análisis; un candado evita que dos pedidos tomen el mismo número.
+ * enqueue=false: no se crea su trabajo en la cola (el análisis de libro la genera dentro del suyo).
  */
-export async function createLibrary(opts: { filters: unknown; analysisId?: string | null }): Promise<LibrarySummary> {
+export async function createLibrary(opts: { filters: unknown; analysisId?: string | null; enqueue?: boolean }): Promise<LibrarySummary> {
   const filters = ReferenceFilters.parse(opts.filters);
   const { videos } = await selectReferenceVideos(filters);
   if (videos.length < MIN_VIDEOS) {
@@ -81,11 +82,13 @@ export async function createLibrary(opts: { filters: unknown; analysisId?: strin
         },
       });
       // Un intento de JSON inválido ya se reintenta dentro (2 veces); la cola reintenta solo errores temporales
-      await tx.job.create({ data: { type: PATTERNS_JOB, payload: { libraryId: created.id }, maxAttempts: 3 } });
+      if (opts.enqueue !== false) {
+        await tx.job.create({ data: { type: PATTERNS_JOB, payload: { libraryId: created.id }, maxAttempts: 3 } });
+      }
       return created;
     }),
   );
-  kick();
+  if (opts.enqueue !== false) kick();
   return toSummary(lib);
 }
 

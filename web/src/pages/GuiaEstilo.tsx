@@ -16,6 +16,7 @@ import {
   getStyleGuideState,
 } from "../api";
 import StyleGuideView from "../components/StyleGuideView";
+import { mb, toBase64 } from "../files";
 
 // Guía de estilo: la conversación de ChatGPT se sube UNA vez y Claude extrae la guía.
 // Hay una sola guía; subir otra conversación la reemplaza cuando termina bien.
@@ -31,16 +32,6 @@ type Tab = "texto" | "export" | "pdf";
 const label =
   "mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500";
 const input = "rounded-md border border-stone-300 px-2 py-1.5 text-sm";
-const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-
-/** Archivo → base64 (sin el prefijo data:). */
-const toBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).split(",", 2)[1] ?? "");
-    r.onerror = () => reject(new Error(`No se pudo leer ${file.name}`));
-    r.readAsDataURL(file);
-  });
 
 /** De dónde salió la guía: archivos, título, páginas, manuscrito y fecha. */
 function SourceLine({ g }: { g: StyleGuideSummary }) {

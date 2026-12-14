@@ -62,6 +62,17 @@ test('vista inexistente, tabla inexistente y variable faltante son errores claro
   assert.equal(r.ok, false);
 });
 
+test('si falta el campo opcional Body, "Verificar Airtable" avisa (no es error)', () => {
+  const schema = realSchema();
+  const hooks = table(schema, 'Hooks virales');
+  hooks.fields = hooks.fields.filter((x) => x.name !== 'Body');
+  const r = verifyMapping(schema, mapping(), settings);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.problems, [
+    { severity: 'aviso', where: 'Hooks · tabla "Hooks virales"', message: 'Falta el campo "Body" (dato "cuerpo"). Ese dato no se escribirá.' },
+  ]);
+});
+
 test('si cambian las opciones de Source, es error', () => {
   const schema = realSchema();
   const source = table(schema, 'Hooks virales').fields.find((x) => x.name === 'Source')!;
