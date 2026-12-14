@@ -1,0 +1,105 @@
+{
+  "revisiones": [
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 1,
+      "puntaje": 7,
+      "proof_valido": true,
+      "fiel_al_pasaje": true,
+      "respeta_guia": false,
+      "observaciones": "El proof es el más sólido del lote, porque es la misma escena del viral de 24K. El problema está en la forma de reciclarlo: la guía pide cambiar la entrada, el starter y el wording para que parezca un video nuevo, y el hook conserva el mismo starter (NO BECAUSE WDYM), la misma estructura y el mismo detonante, así que el feed lo va a leer como un repost. Conviene probar 'HIM: Mafia Capo who just got ST4.B.BED at his own WEDDING. / ALSO HIM, the next morning:' y luego el diálogo. Hook y cuerpo son fieles, y el remate ('You didn't hvrt me… Much.') se guarda bien para el final. En cambio, el resumen_escena agrega dos datos que no aparecen en el pasaje: que él le dio el día libre al personal y que 'no sabía cuál preferiría'. En la escena él incluso adivina los huevos sunny side up. En el cuerpo, 'hurt' aparece dos veces sin censurar (debería ir 'hvrt'). 'Full English' en v1 es una interpretación tuya, no está en el libro. v4 es la mejor porque el vendaje prepara el remate de la herida sin revelarlo.",
+      "mejor_variacion": "v4"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 2,
+      "puntaje": 7,
+      "proof_valido": true,
+      "fiel_al_pasaje": false,
+      "respeta_guia": true,
+      "observaciones": "El proof es razonable: lo que está en juego es la vida de ella y el remate muestra que él se quiebra solo por ella (P2). Pero lo que de verdad respalda el video de 48.1K es la escena del embarazo, no la estructura 'When she…', y eso hay que decirlo con cuidado. En fidelidad hay varios inventos. 'Sicily' no está en el pasaje, que solo dice 'an island somewhere off the coast of Italy'. 'Into the dark' y 'de noche' tampoco aparecen. Además, el cuerpo arranca la línea clave con 'Or that you wanted to d!e…', y ese 'Or' queda colgando porque se cortó la frase anterior: hay que quitarlo o reponer 'Didn't think you'd be the kind to resort to tears.' El hook principal termina en la caída y no involucra a ÉL, así que pierde la ironía de que ella huye de él y es él quien la salva. v4 sí la tiene y no quema la confesión 'half alive… until I met you'.",
+      "mejor_variacion": "v4"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 3,
+      "puntaje": 8,
+      "proof_valido": true,
+      "fiel_al_pasaje": false,
+      "respeta_guia": true,
+      "observaciones": "Es la escena con más potencial del lote: ella lo apuñala y él, sangrando, la protege de su propia familia. Es la contradicción exacta que vende la guía. El proof es válido. En fidelidad, el cuerpo llama a Sebastian 'stepbrother', pero el pasaje solo dice 'my brothers'; hay que comprobarlo en el manuscrito o usar 'HIS BROTHER'. 'I stabbed you' va sin censurar en el cuerpo (debería ir 'I ST4.B.BED you'). La última línea cambia a narración ('he calls out') en vez de usar la etiqueta HIM:; mejor 'HIM: \"Stop. She's my wife.\"' y, si cabe, '…mine to punish as I see fit.' En el hook principal, 'his family comes for her' exagera un poco. v1, con la abuela, es concreta, verdadera y más impactante. v3 y v4 inventan que toda la familia se vuelve contra ella, y conviene descartarlas. Ojo con la canibalización: es el mismo detonante que el rank 1 y que el viral de 24K, así que no conviene publicarlas seguidas.",
+      "mejor_variacion": "v1"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 4,
+      "puntaje": 6,
+      "proof_valido": false,
+      "fiel_al_pasaje": true,
+      "respeta_guia": true,
+      "observaciones": "El proof se debilita al revisarlo. El video del jet de 7,865 vistas muy probablemente ya usó esta misma escena: su remate 'lo torturé' son las primeras líneas de este pasaje. Entonces la escena no es nueva, es la que rindió en el rango bajo. Citar el 47% de guardados como señal a favor es engañoso, porque ese video tuvo pocas vistas. El cuerpo es fiel y termina en la línea más fuerte. Aun así, 'hurts' va sin censurar y 'Not yet' es amenazante, lo que puede sacar a la lectora de la fantasía si no se entiende el tono. Con la pistola en la sien, el riesgo de moderación es real. Si se publica, v1 es la mejor: es visual, verdadera ('smash your face in' está en el libro) y no quema el 'No one hvrts her, but me'.",
+      "mejor_variacion": "v1"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 5,
+      "puntaje": 5,
+      "proof_valido": true,
+      "fiel_al_pasaje": false,
+      "respeta_guia": false,
+      "observaciones": "El proof conceptual es bueno: el viral de 18K vendía 'PAN!CK!NG' y esto es el mismo núcleo. El problema es la ejecución. El hook dice que él 'insists she's JUST his captive', y él nunca lo dice en voz alta; solo lo piensa. El cuerpo inventa la puesta en escena: 'scoops her up… freezes halfway to the bathroom' no está en el pasaje y hay que verificarlo. El cuerpo termina en 'Yes, you are.', que es flojo. La línea más fuerte es la de él: 'you'd best shut up before I do something that both of us will regret later.' Además es la misma secuencia del acantilado que el rank 2. Recomiendo fusionarlas: el acantilado como hook y el 'You're trembling' como remate, en vez de gastar dos videos.",
+      "mejor_variacion": "v4"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 6,
+      "puntaje": 5,
+      "proof_valido": false,
+      "fiel_al_pasaje": true,
+      "respeta_guia": false,
+      "observaciones": "Usar el video de 48.1K como respaldo de la estructura contradice a la propia biblioteca: según ella, la estructura no decide el resultado, lo decide lo que está en juego, y aquí está en juego poco (un shampoo). La conexión con los 'MULTIPLE breakfast options' es más defendible. Hay un problema de canibalización: es el mismo pasaje del capítulo 32 que el rank 1. En el cuerpo hay restos de comillas cortadas ('\"Your scent, Beauty,\" \"it's a combination…\"') y una mezcla temporal: 'Day one' se une con una pregunta que ella hace después de la boda. El final es largo y pierde fuerza. Conviene terminar en 'Keep you? Play with you? Marry you?' y, como mucho, añadir '…Not consciously.' v3 es la más sensorial y genera curiosidad sin explicar.",
+      "mejor_variacion": "v3"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 7,
+      "puntaje": 7,
+      "proof_valido": true,
+      "fiel_al_pasaje": true,
+      "respeta_guia": true,
+      "observaciones": "Es fiel y está bien construido: una mentira ('JUST an asset'), una prueba (el hermano) y el momento en que él se delata, todo con la etiqueta de pensamiento interno 'Breathe Beauty, breathe for me', que es oro. Cortar en 'She's mine.' y omitir el 'Mine to leverage' es una recorte válido. El P2 respalda bien. El P3 con el video de los espaguetis (9,250) es una conexión débil. 'The girl he k!dn4pped' usa 'girl', una etiqueta genérica que la guía pide evitar. v4 la evita y además tiene el giro 'calls his bluff'. Ten en cuenta que 'try his luck' en v1 repite literalmente una línea del cuerpo.",
+      "mejor_variacion": "v4"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 8,
+      "puntaje": 5,
+      "proof_valido": false,
+      "fiel_al_pasaje": false,
+      "respeta_guia": false,
+      "observaciones": "Los dos proofs son genéricos: la estructura y una boda forzada 'con más en juego que la pasta'. Además, la escena está cerca del video de la tela (el que tuvo menos vistas, 5,157), porque gira en torno a la ropa y la costura de ella. La línea 'HIS BROTHER: \"what the hell is she wearing?\"' no está en el pasaje y hay que verificarla. El cuerpo tiene unas 11 líneas, demasiado para 7–10 s, y mezcla tres emociones (rebeldía graciosa, la presión de él en el altar y el misterio del anillo). El remate es sutil y el mismo pasaje lo debilita, porque ella misma explica que él pudo ver el vestido por las cámaras; el único misterio real es el pelo rojo. Si se usa, v1 es la que mejor prepara el remate porque nombra los dos colores (BLACK gown y RED hair).",
+      "mejor_variacion": "v1"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 9,
+      "puntaje": 5,
+      "proof_valido": false,
+      "fiel_al_pasaje": false,
+      "respeta_guia": false,
+      "observaciones": "El extracto no muestra que ella recite a Byron ni que un desconocido termine el verso, así que la premisa entera del hook depende de texto que no se incluyó y hay que verificarla. Lo mismo pasa con el tropo 'age gap'. El hook principal no tiene un identificador con gancho (no se sabe que él es peligroso ni mafioso) ni mayúsculas en el tropo, y 'reciting Byron' no vende en TikTok. Los proofs se apoyan solo en la estructura. Las líneas de la escena sí son muy fuertes ('If I catch you, you are mine' / 'Only me'), así que la escena se puede rescatar con otro hook, por ejemplo 'YOU WANT OBSESSED?' o 'When a dang.er0us stranger…'. v4 es la mejor de las opciones: anuncia la cuenta regresiva pero se guarda el 'you are mine'.",
+      "mejor_variacion": "v4"
+    },
+    {
+      "hook_id": "H1",
+      "pasaje_rank": 10,
+      "puntaje": 4,
+      "proof_valido": false,
+      "fiel_al_pasaje": false,
+      "respeta_guia": false,
+      "observaciones": "El P5 solo respalda el formato, no el hook, y el P3 es genérico. El hook dice 'everyone she loves', pero ella dice 'everyone that—', así que el hook cambia el sentido, aunque sirva para engañar al espectador. El cuerpo agrega 'She steps out of the shower', que hay que verificar. El why_this_hook lo llama ironía dramática, y no lo es, porque el lector no sabe nada que ella no sepa. En el cuerpo quedan comillas cortadas y falta un identificador con gancho. El remate interno 'Yes.' es demasiado silencioso para un video de 7 s. Lo más viral del pasaje, el expediente que él recita sobre su vida, quedó fuera, y es justo el ángulo de 'he knows EVERYTHING about her'. v1 genera la mejor curiosidad ('finishes her sentence').",
+      "mejor_variacion": "v1"
+    }
+  ],
+  "comentario_general": "El lote es usable, pero tiene problemas que se repiten. (1) Los proofs son poco diversos: el video de 48.1K se cita en 8 de 10 hooks, casi siempre como respaldo de la estructura 'When she…', y la propia biblioteca dice que la estructura no predice el resultado sino lo que está en juego. Solo los ranks 1, 2, 3 y 7 tienen proofs que de verdad respaldan el ángulo. (2) Hay datos inventados o sin verificar en ranks 1 (resumen), 2, 3, 5, 8, 9 y 10: 'Sicily', 'stepbrother', 'into the dark', cargarla hacia el baño, la línea del hermano sobre el vestido, Byron y la ducha. Hay que comprobarlos en el manuscrito antes de producir. (3) Se canibalizan escenas: los ranks 1 y 3 usan la misma apuñalada (que además ya es un viral publicado), los ranks 1 y 6 salen del mismo pasaje, los ranks 2 y 5 del mismo acantilado, y el rank 4 probablemente repite el video del jet que tuvo 7.8K. (4) Hay poca variedad de starters: 7 de 10 usan 'When' y no aparecen HIM:/ALSO HIM:, You're telling me, CRYING because ni Unfortunately I LOVE when. Además, cada pasaje trae un solo ángulo: las 'variaciones' cambian la redacción, pero no son ángulos distintos como pide la guía. (5) El algospeak es inconsistente en los cuerpos: 'hurt', 'hurts' y 'stabbed' van sin censurar, y conviven 'k!dnapper' y 'k!dn4pped'. (6) Varios cuerpos tienen restos de comillas cortadas y terminan en una línea que no es la más fuerte (ranks 5, 6 y 10). Orden recomendado para producir: 3, 1 (con otro starter), 7, 2 (fusionado con el 5), 4. Los ranks 6, 8, 9 y 10 necesitan otro hook antes de producirse."
+}
